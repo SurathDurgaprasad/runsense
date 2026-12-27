@@ -1,0 +1,7 @@
+{"created": 1766196000.0, "summary": {"passed": 1, "failed": 1, "total": 2},
+ "tests": [
+  {"nodeid": "tests/api/test_orders.py::test_create_order", "outcome": "passed", "call": {"duration": 0.12}},
+  {"nodeid": "tests/api/test_orders.py::test_order_total", "outcome": "failed",
+   "call": {"duration": 0.05, "crash": {"path": "tests/api/test_orders.py", "lineno": 31, "message": "AssertionError: assert 1499.0 == 1529.0"},
+            "longrepr": "def test_order_total():\n>       assert total == 1529.0\nE       AssertionError: assert 1499.0 == 1529.0\n\ntests/api/test_orders.py:31: AssertionError"}}
+ ]}

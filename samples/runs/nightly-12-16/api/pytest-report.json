@@ -1,0 +1,239 @@
+{
+ "created": 1765872800,
+ "tests": [
+  {
+   "nodeid": "tests/api/test_catalog.py::test_list_products",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_product_detail",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_create_order",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_order_total_with_gst",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_cancel_order",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_inventory_sync",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_stock_reservation",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_price_history",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_wishlist_add",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_wishlist_remove",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_address_validation",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_pincode_lookup",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_delivery_slots",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_refund_status",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_invoice_pdf",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_loyalty_points",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_rate_limit_headers",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_health",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/conftest.py",
+     "lineno": 41,
+     "message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    "longrepr": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+   }
+  }
+ ]
+}

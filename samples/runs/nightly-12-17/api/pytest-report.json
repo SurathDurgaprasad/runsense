@@ -1,0 +1,137 @@
+{
+ "created": 1765959200,
+ "tests": [
+  {
+   "nodeid": "tests/api/test_catalog.py::test_list_products",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.102
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_product_detail",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.245
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_create_order",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.526
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_order_total_with_gst",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.051
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_cancel_order",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.383
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_inventory_sync",
+   "outcome": "failed",
+   "call": {
+    "duration": 0.02,
+    "crash": {
+     "path": "tests/api/test_catalog.py",
+     "lineno": 133,
+     "message": "psycopg2.errors.DeadlockDetected: deadlock detected\nDETAIL:  Process 4121 waits for ShareLock on transaction 99812"
+    },
+    "longrepr": "tests/api/test_catalog.py:133: psycopg2.errors.DeadlockDetected: deadlock detected"
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_stock_reservation",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.254
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_price_history",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.811
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_wishlist_add",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.379
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_wishlist_remove",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.278
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_address_validation",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.825
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_pincode_lookup",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.778
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_delivery_slots",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.267
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_refund_status",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.413
+   }
+  },
+  {
+   "nodeid": "tests/api/test_orders.py::test_invoice_pdf",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.218
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_loyalty_points",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.7
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_rate_limit_headers",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.436
+   }
+  },
+  {
+   "nodeid": "tests/api/test_catalog.py::test_health",
+   "outcome": "passed",
+   "call": {
+    "duration": 0.705
+   }
+  }
+ ]
+}

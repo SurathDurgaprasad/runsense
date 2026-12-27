@@ -1,0 +1,5 @@
+Time	Message	Text
+2026-12-20 02:00:01.123 +0530	START	Running Smoke_Login.script
+2026-12-20 02:00:05.450 +0530	Click	LoginButton at (412, 300)
+2026-12-20 02:00:35.900 +0530	FAILURE	Image Not Found: SignInBanner (searched for 30.0 seconds)
+2026-12-20 02:00:36.000 +0530	END	Failed after 34.9 seconds

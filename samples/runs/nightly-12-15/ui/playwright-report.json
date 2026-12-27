@@ -1,0 +1,627 @@
+{
+ "config": {
+  "version": "1.49.1"
+ },
+ "stats": {
+  "startTime": "2026-12-15T20:30:00.000Z"
+ },
+ "suites": [
+  {
+   "title": "auth.spec.ts",
+   "file": "auth.spec.ts",
+   "specs": [
+    {
+     "title": "user can log in",
+     "file": "auth.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "flaky",
+       "results": [
+        {
+         "status": "failed",
+         "duration": 5010,
+         "retry": 0,
+         "error": {
+          "message": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('button', { name: 'Sign in' })\nExpected: visible\nTimeout: 5000ms",
+          "stack": "Error: expect(locator).toBeVisible() failed\n    at /ci/bazaarlane-e2e/tests/auth.spec.ts:8:31"
+         }
+        },
+        {
+         "status": "passed",
+         "duration": 2300,
+         "retry": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "user can log in",
+     "file": "auth.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1140,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "shows error on bad password",
+     "file": "auth.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 4015,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "shows error on bad password",
+     "file": "auth.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 4013,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "logout clears session",
+     "file": "auth.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1711,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "logout clears session",
+     "file": "auth.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1273,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "remember me keeps session",
+     "file": "auth.spec.ts",
+     "line": 32,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3175,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "remember me keeps session",
+     "file": "auth.spec.ts",
+     "line": 32,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 2445,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "suites": []
+  },
+  {
+   "title": "search.spec.ts",
+   "file": "search.spec.ts",
+   "specs": [
+    {
+     "title": "search suggestions appear",
+     "file": "search.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 4119,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "search suggestions appear",
+     "file": "search.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "unexpected",
+       "results": [
+        {
+         "status": "timedOut",
+         "duration": 30000,
+         "retry": 0,
+         "error": {
+          "message": "Error: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\" /api/suggest",
+          "stack": "Error: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\" /api/suggest\n    at /ci/bazaarlane-e2e/tests/search.spec.ts:9:18"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "search filters by category",
+     "file": "search.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3857,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "search filters by category",
+     "file": "search.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 2433,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "empty search shows tips",
+     "file": "search.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3211,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "empty search shows tips",
+     "file": "search.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3558,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "suites": []
+  },
+  {
+   "title": "cart.spec.ts",
+   "file": "cart.spec.ts",
+   "specs": [
+    {
+     "title": "add item to cart",
+     "file": "cart.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 4068,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "add item to cart",
+     "file": "cart.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 2542,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "update quantity",
+     "file": "cart.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 4099,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "update quantity",
+     "file": "cart.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3243,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "remove item",
+     "file": "cart.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1715,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "remove item",
+     "file": "cart.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3389,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "suites": []
+  },
+  {
+   "title": "checkout.spec.ts",
+   "file": "checkout.spec.ts",
+   "specs": [
+    {
+     "title": "apply coupon SAVE10",
+     "file": "checkout.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1107,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "apply coupon SAVE10",
+     "file": "checkout.spec.ts",
+     "line": 8,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1025,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "apply expired coupon shows error",
+     "file": "checkout.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3919,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "apply expired coupon shows error",
+     "file": "checkout.spec.ts",
+     "line": 16,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3801,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "coupon removed when cart emptied",
+     "file": "checkout.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3959,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "coupon removed when cart emptied",
+     "file": "checkout.spec.ts",
+     "line": 24,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 2919,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "pay with UPI",
+     "file": "checkout.spec.ts",
+     "line": 32,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3828,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "pay with UPI",
+     "file": "checkout.spec.ts",
+     "line": 32,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3777,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "pay with card",
+     "file": "checkout.spec.ts",
+     "line": 40,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3586,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "pay with card",
+     "file": "checkout.spec.ts",
+     "line": 40,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3410,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "order confirmation email shown",
+     "file": "checkout.spec.ts",
+     "line": 48,
+     "tests": [
+      {
+       "projectName": "chromium",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 3919,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "order confirmation email shown",
+     "file": "checkout.spec.ts",
+     "line": 48,
+     "tests": [
+      {
+       "projectName": "webkit",
+       "status": "expected",
+       "results": [
+        {
+         "status": "passed",
+         "duration": 1668,
+         "retry": 0
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "suites": []
+  }
+ ]
+}

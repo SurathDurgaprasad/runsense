@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bazaarlane-services" tests="14" failures="1" timestamp="2026-12-14T20:10:00">
+  <testcase classname="com.bazaarlane.orders.OrderServiceTest" name="placeOrder" time="0.182"></testcase>
+  <testcase classname="com.bazaarlane.orders.OrderServiceTest" name="cancelBeforeDispatch" time="0.470"></testcase>
+  <testcase classname="com.bazaarlane.orders.OrderServiceTest" name="cancelAfterDispatch" time="0.333"></testcase>
+  <testcase classname="com.bazaarlane.orders.OrderServiceTest" name="splitShipment" time="0.125"></testcase>
+  <testcase classname="com.bazaarlane.orders.OrderServiceTest" name="reorder" time="0.182"></testcase>
+  <testcase classname="com.bazaarlane.payments.PaymentGatewayTest" name="chargeUpi" time="0.198"></testcase>
+  <testcase classname="com.bazaarlane.payments.PaymentGatewayTest" name="chargeCard" time="0.399"></testcase>
+  <testcase classname="com.bazaarlane.payments.PaymentGatewayTest" name="refundFull" time="0.147"></testcase>
+  <testcase classname="com.bazaarlane.payments.PaymentGatewayTest" name="refundPartial" time="0.375"><error message="Missing environment variable BAZAARLANE_REFUND_TOKEN" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Missing environment variable BAZAARLANE_REFUND_TOKEN
+	at com.bazaarlane.payments.RefundClient.&lt;init&gt;(RefundClient.java:27)
+	at com.bazaarlane.payments.PaymentGatewayTest.refundPartial(PaymentGatewayTest.java:112)</error></testcase>
+  <testcase classname="com.bazaarlane.payments.PaymentGatewayTest" name="webhookSignature" time="0.538"></testcase>
+  <testcase classname="com.bazaarlane.pricing.PriceEngineTest" name="applyCoupon" time="0.523"></testcase>
+  <testcase classname="com.bazaarlane.pricing.PriceEngineTest" name="stackingRules" time="0.183"></testcase>
+  <testcase classname="com.bazaarlane.pricing.PriceEngineTest" name="festivalSale" time="0.280"></testcase>
+  <testcase classname="com.bazaarlane.pricing.PriceEngineTest" name="roundingRupee" time="0.296"></testcase>
+</testsuite>

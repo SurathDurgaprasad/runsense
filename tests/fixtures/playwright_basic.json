@@ -1,0 +1,25 @@
+{
+  "config": {"version": "1.49.0"},
+  "stats": {"startTime": "2026-12-20T02:00:00.000Z"},
+  "suites": [
+    {"title": "login.spec.ts", "file": "login.spec.ts", "specs": [
+      {"title": "user can log in", "file": "login.spec.ts", "line": 5, "tests": [
+        {"projectName": "chromium", "status": "flaky", "results": [
+          {"status": "failed", "duration": 5012, "retry": 0, "error": {"message": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('button', { name: 'Sign in' })\nExpected: visible\nTimeout: 5000ms", "stack": "Error: expect(locator).toBeVisible() failed\n    at /app/tests/login.spec.ts:12:33"}},
+          {"status": "passed", "duration": 2100, "retry": 1}
+        ]}
+      ]},
+      {"title": "shows error on bad password", "file": "login.spec.ts", "line": 20, "tests": [
+        {"projectName": "chromium", "status": "expected", "results": [{"status": "passed", "duration": 900, "retry": 0}]}
+      ]}
+    ], "suites": [
+      {"title": "sso", "file": "login.spec.ts", "specs": [
+        {"title": "google sso redirect", "file": "login.spec.ts", "line": 40, "tests": [
+          {"projectName": "firefox", "status": "unexpected", "results": [
+            {"status": "failed", "duration": 300, "retry": 0, "error": {"message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://sso.bazaarlane.test/auth"}}
+          ]}
+        ]}
+      ]}
+    ]}
+  ]
+}

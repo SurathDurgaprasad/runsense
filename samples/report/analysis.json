@@ -1,0 +1,455 @@
+{
+  "generated_at": "2026-12-26T17:38:54+00:00",
+  "runs": [
+    "nightly-12-14",
+    "nightly-12-15",
+    "nightly-12-16",
+    "nightly-12-17",
+    "nightly-12-18",
+    "nightly-12-19",
+    "nightly-12-20"
+  ],
+  "summary": {
+    "runs": 7,
+    "tests": 68,
+    "latest_run": "nightly-12-20",
+    "latest_pass_rate": 82.4,
+    "latest_failures": 12,
+    "clusters": 9,
+    "flaky": 4,
+    "new_failures": 8,
+    "persistent": 2,
+    "incidents": 1
+  },
+  "run_totals": {
+    "nightly-12-14": {
+      "passed": 65,
+      "failed": 2,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-15": {
+      "passed": 64,
+      "failed": 3,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-16": {
+      "passed": 48,
+      "failed": 19,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-17": {
+      "passed": 65,
+      "failed": 2,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-18": {
+      "passed": 63,
+      "failed": 4,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-19": {
+      "passed": 64,
+      "failed": 3,
+      "error": 1,
+      "skipped": 0
+    },
+    "nightly-12-20": {
+      "passed": 56,
+      "failed": 11,
+      "error": 1,
+      "skipped": 0
+    }
+  },
+  "clusters": [
+    {
+      "signature": "6f4b5bd194",
+      "headline": "Element / locator problem: getByTestId('coupon-apply')",
+      "pattern": "Error: locator.click: Timeout <dur> exceeded. | locator getByTestId('coupon-apply')",
+      "error_type": "",
+      "category": "locator",
+      "label": "Element / locator problem",
+      "likely_cause": "The element the test looks for wasn't there, wasn't unique, or wasn't ready. Usually a UI change (renamed id, new markup) or a race with rendering.",
+      "suggested_fix": "Prefer role/test-id locators over CSS, wait for the element's state rather than sleeping, and check the last UI commit for renamed attributes.",
+      "confidence": 0.75,
+      "source": "rules",
+      "tests": [
+        "checkout.spec.ts > apply coupon SAVE10 [chromium]",
+        "checkout.spec.ts > apply coupon SAVE10 [webkit]",
+        "checkout.spec.ts > apply expired coupon shows error [chromium]",
+        "checkout.spec.ts > apply expired coupon shows error [webkit]",
+        "checkout.spec.ts > coupon removed when cart emptied [chromium]",
+        "checkout.spec.ts > coupon removed when cart emptied [webkit]"
+      ],
+      "occurrences": 6,
+      "runs": [
+        "nightly-12-20"
+      ],
+      "is_new": true,
+      "is_incident": false,
+      "has_regression": true,
+      "flaky_tests": [],
+      "sample_test": "checkout.spec.ts > coupon removed when cart emptied [webkit]",
+      "sample_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')",
+      "sample_trace": "Error: locator.click: Timeout 7000ms exceeded.\n    at /ci/bazaarlane-e2e/tests/checkout.spec.ts:33:24"
+    },
+    {
+      "signature": "39772a4dd6",
+      "headline": "Code defect / contract change: shipment is null",
+      "pattern": "java.lang.NullPointerException: Cannot invoke \"com.bazaarlane.orders.Shipment.getStatus()\" because \"shipment\" is null",
+      "error_type": "NullPointerException",
+      "category": "code-defect",
+      "label": "Code defect / contract change",
+      "likely_cause": "Code hit a value it didn't expect: a missing field, null, or wrong type. Often an API response changed shape, or the test helper itself has a bug.",
+      "suggested_fix": "Look at the top stack frame: if it's in product code, raise a bug; if it's in a test helper, update it for the new response shape and add a schema check.",
+      "confidence": 0.65,
+      "source": "rules",
+      "tests": [
+        "com.bazaarlane.orders.OrderServiceTest::cancelAfterDispatch"
+      ],
+      "occurrences": 3,
+      "runs": [
+        "nightly-12-18",
+        "nightly-12-19",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": true,
+      "flaky_tests": [],
+      "sample_test": "com.bazaarlane.orders.OrderServiceTest::cancelAfterDispatch",
+      "sample_message": "java.lang.NullPointerException: Cannot invoke \"com.bazaarlane.orders.Shipment.getStatus()\" because \"shipment\" is null",
+      "sample_trace": "java.lang.NullPointerException: Cannot invoke \"com.bazaarlane.orders.Shipment.getStatus()\" because \"shipment\" is null\n\tat com.bazaarlane.orders.OrderService.cancel(OrderService.java:214)\n\tat com.bazaarlane.orders.OrderServiceTest.cancelAfterDispatch(OrderServiceTest.java:77)"
+    },
+    {
+      "signature": "8d82accea5",
+      "headline": "Assertion / wrong value: 1499.0 == 1529.0",
+      "pattern": "AssertionError: assert <n> == <n>",
+      "error_type": "AssertionError",
+      "category": "assertion",
+      "label": "Assertion / wrong value",
+      "likely_cause": "The app returned a different value than the test expected. Either a real regression, a changed requirement, or test data that drifted.",
+      "suggested_fix": "Compare expected vs actual: if the new value is correct, update the test and its data; if not, raise a bug with the run link and the two values.",
+      "confidence": 0.6,
+      "source": "rules",
+      "tests": [
+        "tests/api/test_orders.py::test_order_total_with_gst"
+      ],
+      "occurrences": 2,
+      "runs": [
+        "nightly-12-19",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": true,
+      "flaky_tests": [],
+      "sample_test": "tests/api/test_orders.py::test_order_total_with_gst",
+      "sample_message": "AssertionError: assert 1499.0 == 1529.0",
+      "sample_trace": "    def test_order_total_with_gst(api, cart_with_two_items):\n        order = api.create_order(cart_with_two_items)\n>       assert order['total'] == 1529.0\nE       AssertionError: assert 1499.0 == 1529.0\n\ntests/api/test_orders.py:88: AssertionError"
+    },
+    {
+      "signature": "6e0172672b",
+      "headline": "Image not found (image-based automation): ReceiptHeader",
+      "pattern": "Image Not Found: ReceiptHeader (searched for <dur>)",
+      "error_type": "ImageNotFound",
+      "category": "image-match",
+      "label": "Image not found (image-based automation)",
+      "likely_cause": "The reference image did not match the screen. Common causes are a UI change, a different resolution or scaling, font rendering, or the screen not being ready yet.",
+      "suggested_fix": "Recapture the image at the SUT's resolution, lower the tolerance only slightly, add a WaitFor on a stable anchor first, or switch that step to OCR/text search.",
+      "confidence": 0.8,
+      "source": "rules",
+      "tests": [
+        "Kiosk_PrintReceipt"
+      ],
+      "occurrences": 7,
+      "runs": [
+        "nightly-12-14",
+        "nightly-12-15",
+        "nightly-12-16",
+        "nightly-12-17",
+        "nightly-12-18",
+        "nightly-12-19",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": false,
+      "flaky_tests": [],
+      "sample_test": "Kiosk_PrintReceipt",
+      "sample_message": "Image Not Found: ReceiptHeader (searched for 20.0 seconds)",
+      "sample_trace": "CLICK\tPrintReceiptButton at (151, 227)\nFAILURE\tImage Not Found: ReceiptHeader (searched for 20.0 seconds)\nEND\tFailed after 42.3 seconds"
+    },
+    {
+      "signature": "cac33436c2",
+      "headline": "Environment / configuration: BAZAARLANE_REFUND_TOKEN",
+      "pattern": "Missing environment variable BAZAARLANE_REFUND_TOKEN",
+      "error_type": "IllegalStateException",
+      "category": "environment",
+      "label": "Environment / configuration",
+      "likely_cause": "Something the test needs on the runner is missing: a package, file, env variable or secret. This is a pipeline problem, not a product bug.",
+      "suggested_fix": "Pin the dependency in requirements or the image, check the CI secret or env var is defined for this job, and fail fast with a clear message in a session fixture.",
+      "confidence": 0.8,
+      "source": "rules",
+      "tests": [
+        "com.bazaarlane.payments.PaymentGatewayTest::refundPartial"
+      ],
+      "occurrences": 7,
+      "runs": [
+        "nightly-12-14",
+        "nightly-12-15",
+        "nightly-12-16",
+        "nightly-12-17",
+        "nightly-12-18",
+        "nightly-12-19",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": false,
+      "flaky_tests": [],
+      "sample_test": "com.bazaarlane.payments.PaymentGatewayTest::refundPartial",
+      "sample_message": "Missing environment variable BAZAARLANE_REFUND_TOKEN",
+      "sample_trace": "java.lang.IllegalStateException: Missing environment variable BAZAARLANE_REFUND_TOKEN\n\tat com.bazaarlane.payments.RefundClient.<init>(RefundClient.java:27)\n\tat com.bazaarlane.payments.PaymentGatewayTest.refundPartial(PaymentGatewayTest.java:112)"
+    },
+    {
+      "signature": "e40135b8dd",
+      "headline": "Timeout / slow response",
+      "pattern": "Error: page.waitForResponse: Timeout <dur> exceeded while waiting for event \"response\" <path>/t",
+      "error_type": "",
+      "category": "timeout",
+      "label": "Timeout / slow response",
+      "likely_cause": "Something took longer than the test allowed. Either the app got slower, the environment was overloaded, or the test waits on a condition that never becomes true.",
+      "suggested_fix": "Check the step's duration trend; replace fixed waits with explicit conditions; if the app really got slower, raise it as a performance issue instead of raising the timeout.",
+      "confidence": 0.7,
+      "source": "rules",
+      "tests": [
+        "search.spec.ts > search suggestions appear [webkit]"
+      ],
+      "occurrences": 3,
+      "runs": [
+        "nightly-12-15",
+        "nightly-12-18",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": false,
+      "flaky_tests": [
+        "search.spec.ts > search suggestions appear [webkit]"
+      ],
+      "sample_test": "search.spec.ts > search suggestions appear [webkit]",
+      "sample_message": "Error: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\" /api/suggest",
+      "sample_trace": "Error: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\" /api/suggest\n    at /ci/bazaarlane-e2e/tests/search.spec.ts:9:18"
+    },
+    {
+      "signature": "f84499b8a4",
+      "headline": "Test data / shared state",
+      "pattern": "psycopg2.errors.DeadlockDetected: deadlock detected",
+      "error_type": "",
+      "category": "data-state",
+      "label": "Test data / shared state",
+      "likely_cause": "Tests are colliding on shared data or the database was left in an unexpected state by an earlier test or run.",
+      "suggested_fix": "Give each test its own data (unique ids per run), clean up in teardown, and avoid running data-dependent tests in parallel against one account.",
+      "confidence": 0.7,
+      "source": "rules",
+      "tests": [
+        "tests/api/test_catalog.py::test_inventory_sync"
+      ],
+      "occurrences": 3,
+      "runs": [
+        "nightly-12-14",
+        "nightly-12-17",
+        "nightly-12-20"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": false,
+      "flaky_tests": [
+        "tests/api/test_catalog.py::test_inventory_sync"
+      ],
+      "sample_test": "tests/api/test_catalog.py::test_inventory_sync",
+      "sample_message": "psycopg2.errors.DeadlockDetected: deadlock detected\nDETAIL:  Process 4121 waits for ShareLock on transaction 99812",
+      "sample_trace": "tests/api/test_catalog.py:133: psycopg2.errors.DeadlockDetected: deadlock detected"
+    },
+    {
+      "signature": "41848c0440",
+      "headline": "Network / environment unreachable: staging-api.bazaarlane.test",
+      "pattern": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=<n>): Max retries exceeded (Caused by NewConnectionError: [Errno <n>] Connection refused)",
+      "error_type": "ConnectionError",
+      "category": "network",
+      "label": "Network / environment unreachable",
+      "likely_cause": "The app or a dependency was not reachable from the test runner. The environment was down, still starting, or DNS/proxy settings were wrong.",
+      "suggested_fix": "Add a wait-for-healthy step before tests, confirm the base URL and proxy for this environment, and quarantine the run instead of the tests.",
+      "confidence": 0.85,
+      "source": "rules",
+      "tests": [
+        "tests/api/test_catalog.py::test_address_validation",
+        "tests/api/test_catalog.py::test_delivery_slots",
+        "tests/api/test_catalog.py::test_health",
+        "tests/api/test_catalog.py::test_inventory_sync",
+        "tests/api/test_catalog.py::test_list_products",
+        "tests/api/test_catalog.py::test_loyalty_points",
+        "tests/api/test_catalog.py::test_pincode_lookup",
+        "tests/api/test_catalog.py::test_price_history",
+        "tests/api/test_catalog.py::test_product_detail",
+        "tests/api/test_catalog.py::test_rate_limit_headers",
+        "tests/api/test_catalog.py::test_stock_reservation",
+        "tests/api/test_catalog.py::test_wishlist_add",
+        "tests/api/test_catalog.py::test_wishlist_remove",
+        "tests/api/test_orders.py::test_cancel_order",
+        "tests/api/test_orders.py::test_create_order",
+        "tests/api/test_orders.py::test_invoice_pdf",
+        "tests/api/test_orders.py::test_order_total_with_gst",
+        "tests/api/test_orders.py::test_refund_status"
+      ],
+      "occurrences": 18,
+      "runs": [
+        "nightly-12-16"
+      ],
+      "is_new": false,
+      "is_incident": true,
+      "has_regression": false,
+      "flaky_tests": [
+        "tests/api/test_catalog.py::test_inventory_sync"
+      ],
+      "sample_test": "tests/api/test_catalog.py::test_list_products",
+      "sample_message": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)",
+      "sample_trace": "tests/api/conftest.py:41: requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=8443): Max retries exceeded (Caused by NewConnectionError: [Errno 111] Connection refused)"
+    },
+    {
+      "signature": "0a6f3556b5",
+      "headline": "Image not found (image-based automation): BarcodeAccepted",
+      "pattern": "Image Not Found: BarcodeAccepted (searched for <dur>)",
+      "error_type": "ImageNotFound",
+      "category": "image-match",
+      "label": "Image not found (image-based automation)",
+      "likely_cause": "The reference image did not match the screen. Common causes are a UI change, a different resolution or scaling, font rendering, or the screen not being ready yet.",
+      "suggested_fix": "Recapture the image at the SUT's resolution, lower the tolerance only slightly, add a WaitFor on a stable anchor first, or switch that step to OCR/text search.",
+      "confidence": 0.8,
+      "source": "rules",
+      "tests": [
+        "Kiosk_ScanBarcode"
+      ],
+      "occurrences": 2,
+      "runs": [
+        "nightly-12-15",
+        "nightly-12-18"
+      ],
+      "is_new": false,
+      "is_incident": false,
+      "has_regression": false,
+      "flaky_tests": [
+        "Kiosk_ScanBarcode"
+      ],
+      "sample_test": "Kiosk_ScanBarcode",
+      "sample_message": "Image Not Found: BarcodeAccepted (searched for 10.0 seconds)",
+      "sample_trace": "CLICK\tScanBarcodeButton at (580, 110)\nFAILURE\tImage Not Found: BarcodeAccepted (searched for 10.0 seconds)\nEND\tFailed after 30.4 seconds"
+    }
+  ],
+  "flaky": [
+    {
+      "test_id": "auth.spec.ts > user can log in [chromium]",
+      "passes": 7,
+      "fails": 0,
+      "flips": 0,
+      "retry_passes": 3,
+      "history": "PRPRPRP",
+      "score": 0.6
+    },
+    {
+      "test_id": "search.spec.ts > search suggestions appear [webkit]",
+      "passes": 4,
+      "fails": 3,
+      "flips": 5,
+      "retry_passes": 0,
+      "history": "PFPPFPF",
+      "score": 0.58
+    },
+    {
+      "test_id": "tests/api/test_catalog.py::test_inventory_sync",
+      "passes": 3,
+      "fails": 3,
+      "flips": 4,
+      "retry_passes": 0,
+      "history": "FP!FPPF",
+      "score": 0.56
+    },
+    {
+      "test_id": "Kiosk_ScanBarcode",
+      "passes": 5,
+      "fails": 2,
+      "flips": 4,
+      "retry_passes": 0,
+      "history": "PFPPFPP",
+      "score": 0.47
+    }
+  ],
+  "new_failures": [
+    {
+      "test_id": "checkout.spec.ts > apply coupon SAVE10 [chromium]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "checkout.spec.ts > apply coupon SAVE10 [webkit]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "checkout.spec.ts > apply expired coupon shows error [chromium]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "checkout.spec.ts > apply expired coupon shows error [webkit]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "checkout.spec.ts > coupon removed when cart emptied [chromium]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "checkout.spec.ts > coupon removed when cart emptied [webkit]",
+      "history": "PPPPPPF",
+      "last_message": "Error: locator.click: Timeout 7000ms exceeded.\nCall log:\n  - waiting for getByTestId('coupon-apply')\n\nLocator: getByTestId('coupon-apply')"
+    },
+    {
+      "test_id": "com.bazaarlane.orders.OrderServiceTest::cancelAfterDispatch",
+      "history": "PPPPFFF",
+      "last_message": "java.lang.NullPointerException: Cannot invoke \"com.bazaarlane.orders.Shipment.getStatus()\" because \"shipment\" is null"
+    },
+    {
+      "test_id": "tests/api/test_orders.py::test_order_total_with_gst",
+      "history": "PP!PPFF",
+      "last_message": "AssertionError: assert 1499.0 == 1529.0"
+    }
+  ],
+  "persistent": [
+    {
+      "test_id": "Kiosk_PrintReceipt",
+      "history": "FFFFFFF",
+      "last_message": "Image Not Found: ReceiptHeader (searched for 20.0 seconds)"
+    },
+    {
+      "test_id": "com.bazaarlane.payments.PaymentGatewayTest::refundPartial",
+      "history": "FFFFFFF",
+      "last_message": "Missing environment variable BAZAARLANE_REFUND_TOKEN"
+    }
+  ],
+  "incidents": [
+    {
+      "run_id": "nightly-12-16",
+      "signature": "41848c0440",
+      "label": "Network / environment unreachable",
+      "tests": 18,
+      "pattern": "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='staging-api.bazaarlane.test', port=<n>): Max retries exceeded (Caused by NewConnectionError: [Errno <n>] Connection refused)"
+    }
+  ]
+}

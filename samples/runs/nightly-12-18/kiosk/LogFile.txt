@@ -1,0 +1,15 @@
+Time	Message	Text
+2026-12-18 02:00:09.000 +0530	START	Running Kiosk_Login.script
+2026-12-18 02:00:17.000 +0530	Click	LoginButton at (771, 213)
+2026-12-18 02:00:26.000 +0530	END	Succeeded after 23.6 seconds
+2026-12-18 02:00:34.000 +0530	START	Running Kiosk_ScanBarcode.script
+2026-12-18 02:00:37.000 +0530	Click	ScanBarcodeButton at (548, 343)
+2026-12-18 02:00:43.000 +0530	FAILURE	Image Not Found: BarcodeAccepted (searched for 10.0 seconds)
+2026-12-18 02:00:48.000 +0530	END	Failed after 25.0 seconds
+2026-12-18 02:00:52.000 +0530	START	Running Kiosk_PrintReceipt.script
+2026-12-18 02:01:00.000 +0530	Click	PrintReceiptButton at (467, 489)
+2026-12-18 02:01:02.000 +0530	FAILURE	Image Not Found: ReceiptHeader (searched for 20.0 seconds)
+2026-12-18 02:01:05.000 +0530	END	Failed after 36.4 seconds
+2026-12-18 02:01:10.000 +0530	START	Running Kiosk_Logout.script
+2026-12-18 02:01:16.000 +0530	Click	LogoutButton at (213, 550)
+2026-12-18 02:01:19.000 +0530	END	Succeeded after 9.9 seconds

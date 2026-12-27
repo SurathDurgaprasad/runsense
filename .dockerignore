@@ -1,0 +1,6 @@
+samples/runs
+samples/report
+demo/site
+tests
+__pycache__
+.pytest_cache
