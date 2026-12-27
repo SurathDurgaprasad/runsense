@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.larkspur.cart.CartServiceTest" time="6.120" tests="5" errors="0" skipped="0" failures="2" timestamp="2026-12-26T09:02:00">
+  <properties>
+    <property name="java.version" value="21.0.5"/>
+    <property name="runsense.run_id" value="ci-1046"/>
+    <property name="runsense.commit" value="e9a0c57"/>
+    <property name="runsense.branch" value="main"/>
+    <property name="runsense.config" value="linux-jdk21"/>
+  </properties>
+  <testcase name="addsItemToEmptyCart" classname="com.larkspur.cart.CartServiceTest" time="0.104"/>
+  <testcase name="appliesPercentageDiscount" classname="com.larkspur.cart.CartServiceTest" time="0.211">
+    <failure message="expected:&lt;90.00&gt; but was:&lt;89.99&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected:&lt;90.00&gt; but was:&lt;89.99&gt;
+	at com.larkspur.cart.CartServiceTest.appliesPercentageDiscount(CartServiceTest.java:74)</failure>
+  </testcase>
+  <testcase name="loadsCartFromRedis" classname="com.larkspur.cart.CartServiceTest" time="0.320"/>
+  <testcase name="recalculatesTaxOnAddressChange" classname="com.larkspur.cart.CartServiceTest" time="0.402"/>
+  <testcase name="expiresStaleCarts" classname="com.larkspur.cart.CartServiceTest" time="1.070">
+    <failure message="Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds</failure>
+    <rerunFailure message="Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds</stackTrace>
+    </rerunFailure>
+    <rerunFailure message="Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds</stackTrace>
+    </rerunFailure>
+  </testcase>
+</testsuite>

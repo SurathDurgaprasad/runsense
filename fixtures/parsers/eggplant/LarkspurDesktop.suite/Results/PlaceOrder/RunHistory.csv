@@ -1,0 +1,3 @@
+RunDate,Status,Duration,Errors,Warnings,Exceptions,LogFile,RunID
+2026-12-19 10:20:10 +0000,Error,00:00:20,0,0,1,20261219_102010/LogFile.txt,ci-2000
+2026-12-20 10:20:11 +0000,Success,00:02:05,0,0,0,20261220_102011/LogFile.txt,ci-2001

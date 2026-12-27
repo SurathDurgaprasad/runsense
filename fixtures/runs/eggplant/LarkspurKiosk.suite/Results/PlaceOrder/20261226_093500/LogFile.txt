@@ -1,0 +1,5 @@
+2026-12-26 09:35:00.050 +0000	START		Running PlaceOrder.script (suite LarkspurKiosk)
+2026-12-26 09:35:01.000 +0000	Connect		SUT kiosk-win11-06 via VNC
+2026-12-26 09:35:10.400 +0000	TypeText		"MUG-001"
+2026-12-26 09:35:15.400 +0000	Success		PlaceOrder.script executed successfully
+2026-12-26 09:35:59.000 +0000	END		Duration 00:00:59

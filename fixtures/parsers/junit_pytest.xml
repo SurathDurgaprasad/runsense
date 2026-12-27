@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up pytest junitxml output (junit_family=xunit1 adds file/line attributes). -->
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="1" failures="1" skipped="1" tests="5" time="3.402"
+             timestamp="2026-12-20T10:20:11.512345+00:00" hostname="ci-agent-07">
+    <properties>
+      <property name="runsense.run_id" value="ci-2001"/>
+      <property name="runsense.commit" value="4be1f0c"/>
+      <property name="runsense.config" value="py3.12-linux"/>
+    </properties>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_create_order" file="tests/api/test_orders.py" line="18" time="0.311"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_order_total_includes_shipping" file="tests/api/test_orders.py" line="42" time="0.288">
+      <failure message="AssertionError: assert 1049 == 1099&#10; +  where 1049 = Order(id='3f2b8c1e-9a4d-4e2b-b7c1-0d9e8f7a6b5c').total_cents">def test_order_total_includes_shipping(api):
+        order = api.create_order(items=[SKU_MUG], ship_to=UK)
+&gt;       assert order.total_cents == 1099
+E       AssertionError: assert 1049 == 1099
+
+tests/api/test_orders.py:47: AssertionError</failure>
+    </testcase>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_refund_order" file="tests/api/test_orders.py" line="60" time="0.002">
+      <error message="failed on setup with &quot;psycopg.OperationalError: connection to server at &quot;10.0.4.12&quot;, port 5432 failed: Connection refused&quot;">@pytest.fixture
+def seeded_db(db):
+&gt;       db.execute(SEED_SQL)
+E       psycopg.OperationalError: connection to server at "10.0.4.12", port 5432 failed: Connection refused
+
+tests/conftest.py:31: OperationalError</error>
+    </testcase>
+    <testcase classname="tests.api.test_search" name="test_search_by_sku[MUG-001]" file="tests/api/test_search.py" line="9" time="0.141"/>
+    <testcase classname="tests.api.test_search" name="test_search_by_sku[TEE-404]" file="tests/api/test_search.py" line="9" time="0.000">
+      <skipped type="pytest.skip" message="catalog fixture missing TEE-404">tests/api/test_search.py:9: catalog fixture missing TEE-404</skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,238 @@
+{
+  "config": {
+    "rootDir": "/home/runner/work/larkspur-web/e2e",
+    "metadata": {
+      "runsense.run_id": "ci-1043",
+      "runsense.commit": "b7d3f41",
+      "runsense.branch": "main"
+    },
+    "projects": [
+      {
+        "name": "chromium",
+        "retries": 2
+      },
+      {
+        "name": "webkit",
+        "retries": 2
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "checkout.spec.ts",
+      "file": "checkout.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Checkout",
+          "file": "checkout.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "guest can pay with card",
+              "ok": true,
+              "tags": [],
+              "id": "checkout.spec.ts-10",
+              "file": "checkout.spec.ts",
+              "line": 10,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 4010,
+                      "retry": 0,
+                      "startTime": "2026-12-23T09:20:00.000Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 5210,
+                      "retry": 0,
+                      "startTime": "2026-12-23T09:20:00.000Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "shows order confirmation number",
+              "ok": true,
+              "tags": [],
+              "id": "checkout.spec.ts-31",
+              "file": "checkout.spec.ts",
+              "line": 31,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 2100,
+                      "retry": 0,
+                      "startTime": "2026-12-23T09:20:00.000Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "applies gift card",
+              "ok": true,
+              "tags": [],
+              "id": "checkout.spec.ts-45",
+              "file": "checkout.spec.ts",
+              "line": 45,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "gift cards disabled in staging"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "retry": 0,
+                      "startTime": "2026-12-23T09:20:00.000Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "search.spec.ts",
+      "file": "search.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [
+        {
+          "title": "finds mugs",
+          "ok": true,
+          "tags": [],
+          "id": "search.spec.ts-5",
+          "file": "search.spec.ts",
+          "line": 5,
+          "column": 7,
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "status": "passed",
+                  "duration": 3300,
+                  "retry": 0,
+                  "startTime": "2026-12-23T09:20:00.000Z",
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ]
+        }
+      ],
+      "suites": []
+    },
+    {
+      "title": "account.spec.ts",
+      "file": "account.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Profile",
+          "file": "account.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "updates profile avatar",
+              "ok": true,
+              "tags": [],
+              "id": "account.spec.ts-12",
+              "file": "account.spec.ts",
+              "line": 12,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 2900,
+                      "retry": 0,
+                      "startTime": "2026-12-23T09:20:00.000Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T09:20:00.000Z",
+    "duration": 61000.0
+  }
+}

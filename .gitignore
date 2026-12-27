@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# runsense local state
+.runsense/
+*.db
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+output/
+*.pyc
+test-results/
+playwright-report/
+.wrangler/

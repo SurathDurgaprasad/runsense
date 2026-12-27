@@ -1,0 +1,216 @@
+{
+  "config": {
+    "rootDir": "/home/runner/work/larkspur-web/larkspur-web/e2e",
+    "metadata": {
+      "runsense.run_id": "ci-2001",
+      "runsense.commit": "4be1f0c",
+      "runsense.branch": "main"
+    },
+    "projects": [
+      {"name": "chromium", "retries": 2},
+      {"name": "webkit", "retries": 2}
+    ]
+  },
+  "suites": [
+    {
+      "title": "checkout.spec.ts",
+      "file": "checkout.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Checkout",
+          "file": "checkout.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "guest can pay with card",
+              "ok": true,
+              "tags": [],
+              "id": "a1b2c3d4e5-guest-pay",
+              "file": "checkout.spec.ts",
+              "line": 10,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "failed",
+                      "duration": 12044,
+                      "error": {
+                        "message": "\u001b[31mTimeoutError: locator.click: Timeout 10000ms exceeded.\u001b[39m\nCall log:\n  - waiting for getByRole('button', { name: 'Pay now' })",
+                        "stack": "TimeoutError: locator.click: Timeout 10000ms exceeded.\n    at /home/runner/work/larkspur-web/larkspur-web/e2e/checkout.spec.ts:22:41"
+                      },
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-20T10:31:00.120Z",
+                      "attachments": [
+                        {"name": "screenshot", "contentType": "image/png", "path": "/home/runner/work/larkspur-web/larkspur-web/test-results/checkout-guest-can-pay-chromium/test-failed-1.png"},
+                        {"name": "trace", "contentType": "application/zip", "path": "/home/runner/work/larkspur-web/larkspur-web/test-results/checkout-guest-can-pay-chromium/trace.zip"}
+                      ]
+                    },
+                    {
+                      "workerIndex": 1,
+                      "status": "passed",
+                      "duration": 4120,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-20T10:31:13.002Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "flaky"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 5210,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-20T10:31:00.400Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "shows order confirmation number",
+              "ok": false,
+              "tags": ["@smoke"],
+              "id": "f6e5d4c3b2-confirmation",
+              "file": "checkout.spec.ts",
+              "line": 31,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0, "status": "failed", "duration": 2301, "retry": 0,
+                      "startTime": "2026-12-20T10:31:20.000Z",
+                      "error": {
+                        "message": "Error: expect(received).toHaveText(expected)\n\nExpected pattern: /Order #LK-\\d{6}/\nReceived string: \"Order #undefined\"",
+                        "stack": "Error: expect(received).toHaveText(expected)\n    at /home/runner/work/larkspur-web/larkspur-web/e2e/checkout.spec.ts:38:51"
+                      },
+                      "attachments": [
+                        {"name": "screenshot", "contentType": "image/png", "path": "test-results/checkout-confirmation-chromium/test-failed-1.png"}
+                      ]
+                    },
+                    {
+                      "workerIndex": 3, "status": "failed", "duration": 2250, "retry": 1,
+                      "startTime": "2026-12-20T10:31:25.000Z",
+                      "error": {"message": "Error: expect(received).toHaveText(expected)\n\nExpected pattern: /Order #LK-\\d{6}/\nReceived string: \"Order #undefined\""},
+                      "attachments": [
+                        {"name": "screenshot", "contentType": "image/png", "path": "test-results/checkout-confirmation-chromium-retry1/test-failed-1.png"}
+                      ]
+                    },
+                    {
+                      "workerIndex": 4, "status": "failed", "duration": 2275, "retry": 2,
+                      "startTime": "2026-12-20T10:31:30.000Z",
+                      "error": {"message": "Error: expect(received).toHaveText(expected)\n\nExpected pattern: /Order #LK-\\d{6}/\nReceived string: \"Order #undefined\""},
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ]
+            },
+            {
+              "title": "applies gift card",
+              "ok": true,
+              "tags": [],
+              "id": "0099aabbcc-giftcard",
+              "file": "checkout.spec.ts",
+              "line": 45,
+              "column": 7,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [{"type": "skip", "description": "gift cards disabled in staging"}],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {"workerIndex": -1, "status": "skipped", "duration": 0, "retry": 0, "startTime": "2026-12-20T10:31:00.000Z", "attachments": []}
+                  ],
+                  "status": "skipped"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "search.spec.ts",
+      "file": "search.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [
+        {
+          "title": "finds mugs",
+          "ok": false,
+          "tags": [],
+          "id": "7788ccddee-mugs",
+          "file": "search.spec.ts",
+          "line": 5,
+          "column": 5,
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1, "status": "timedOut", "duration": 15002, "retry": 0,
+                  "startTime": "2026-12-20T10:32:00.000Z",
+                  "error": {"message": "Test timeout of 15000ms exceeded."},
+                  "errors": [{"message": "Test timeout of 15000ms exceeded."}],
+                  "attachments": []
+                }
+              ],
+              "status": "unexpected"
+            }
+          ]
+        }
+      ],
+      "suites": []
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-20T10:30:58.000Z",
+    "duration": 95012.3,
+    "expected": 1,
+    "skipped": 1,
+    "unexpected": 2,
+    "flaky": 1
+  }
+}

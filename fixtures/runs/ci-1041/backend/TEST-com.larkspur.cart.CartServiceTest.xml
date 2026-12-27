@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.larkspur.cart.CartServiceTest" time="6.120" tests="5" errors="0" skipped="0" failures="1" timestamp="2026-12-21T09:02:00">
+  <properties>
+    <property name="java.version" value="21.0.5"/>
+    <property name="runsense.run_id" value="ci-1041"/>
+    <property name="runsense.commit" value="a1c9e02"/>
+    <property name="runsense.branch" value="main"/>
+    <property name="runsense.config" value="linux-jdk21"/>
+  </properties>
+  <testcase name="addsItemToEmptyCart" classname="com.larkspur.cart.CartServiceTest" time="0.104"/>
+  <testcase name="appliesPercentageDiscount" classname="com.larkspur.cart.CartServiceTest" time="0.198"/>
+  <testcase name="loadsCartFromRedis" classname="com.larkspur.cart.CartServiceTest" time="0.320"/>
+  <testcase name="recalculatesTaxOnAddressChange" classname="com.larkspur.cart.CartServiceTest" time="0.402"/>
+  <testcase name="expiresStaleCarts" classname="com.larkspur.cart.CartServiceTest" time="1.020">
+    <failure message="Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds</failure>
+    <rerunFailure message="Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds</stackTrace>
+    </rerunFailure>
+    <rerunFailure message="Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1000 expired' didn't complete within 1000 milliseconds</stackTrace>
+    </rerunFailure>
+  </testcase>
+</testsuite>

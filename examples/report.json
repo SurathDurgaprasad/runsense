@@ -1,0 +1,1129 @@
+{
+  "generated_at": "2026-12-27T11:10:41+00:00",
+  "summary": {
+    "tests": 27,
+    "passed": 10,
+    "failed": 12,
+    "error": 0,
+    "skipped": 3,
+    "flaky": 2,
+    "pass_rate": 0.5,
+    "runs_analyzed": 6,
+    "history_runs": 0,
+    "new_failures": 7,
+    "known_failures": 5,
+    "clusters": 10,
+    "flaky_tests": 7,
+    "quarantine": 7,
+    "categories": {
+      "assertion": 5,
+      "network": 3,
+      "timeout": 2,
+      "element_not_found": 2
+    },
+    "formats": [
+      "eggplant",
+      "junit",
+      "playwright",
+      "pytest-json"
+    ],
+    "latest_commit": "e9a0c57"
+  },
+  "runs": [
+    {
+      "run_id": "ci-1041",
+      "timestamp": "2026-12-21T09:02:00+00:00",
+      "commit": "a1c9e02",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1041\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 21,
+        "failed": 2,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 1,
+        "total": 27
+      }
+    },
+    {
+      "run_id": "ci-1042",
+      "timestamp": "2026-12-22T09:02:00+00:00",
+      "commit": "a1c9e02",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1042\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 18,
+        "failed": 4,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      }
+    },
+    {
+      "run_id": "ci-1043",
+      "timestamp": "2026-12-23T09:02:00+00:00",
+      "commit": "b7d3f41",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1043\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 16,
+        "failed": 3,
+        "error": 5,
+        "skipped": 3,
+        "flaky": 0,
+        "total": 27
+      }
+    },
+    {
+      "run_id": "ci-1044",
+      "timestamp": "2026-12-24T09:02:00+00:00",
+      "commit": "c2e8a90",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1044\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 19,
+        "failed": 3,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      }
+    },
+    {
+      "run_id": "ci-1045",
+      "timestamp": "2026-12-25T09:02:00+00:00",
+      "commit": "d4f6b13",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1045\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 18,
+        "failed": 5,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 1,
+        "total": 27
+      }
+    },
+    {
+      "run_id": "ci-1046",
+      "timestamp": "2026-12-26T09:02:00+00:00",
+      "commit": "e9a0c57",
+      "branch": "main",
+      "config": "py3.12-linux",
+      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1046\\api\\pytest-junit.xml",
+      "counts": {
+        "passed": 10,
+        "failed": 12,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      }
+    }
+  ],
+  "clusters": [
+    {
+      "id": "c64b8e74fa",
+      "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+      "category": "network",
+      "suspected_owner": "infra",
+      "next_steps": [
+        "Check health of the dependent service or SUT host at the failure timestamp.",
+        "Confirm DNS, proxy and firewall settings on the CI agent; retry once to rule out a blip.",
+        "If it recurs, mock or stub the external dependency in this test layer."
+      ],
+      "test_ids": [
+        "tests.api.test_search::test_search_by_sku[MUG-001]",
+        "tests/test_ranking.py::test_exact_match_ranks_first",
+        "tests/test_indexer.py::TestIndexer::test_reindex_catalog"
+      ],
+      "tests": [
+        {
+          "test_id": "tests.api.test_search::test_search_by_sku[MUG-001]",
+          "name": "test_search_by_sku[MUG-001]",
+          "suite": "tests.api.test_search",
+          "file": "tests/api/test_search.py",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": []
+        },
+        {
+          "test_id": "tests/test_ranking.py::test_exact_match_ranks_first",
+          "name": "test_exact_match_ranks_first",
+          "suite": "tests/test_ranking.py",
+          "file": "tests/test_ranking.py",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": []
+        },
+        {
+          "test_id": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+          "name": "test_reindex_catalog",
+          "suite": "tests/test_indexer.py::TestIndexer",
+          "file": "tests/test_indexer.py",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": true,
+          "attachments": []
+        }
+      ],
+      "occurrences": 3,
+      "runs_affected": 1,
+      "impact": 17,
+      "is_new": true,
+      "sample_message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-2', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+      "sample_stack": "tests/api/test_search.py:14: ConnectionError",
+      "suites": [
+        "tests.api.test_search",
+        "tests/test_indexer.py::TestIndexer",
+        "tests/test_ranking.py"
+      ],
+      "formats": [
+        "junit",
+        "pytest-json"
+      ],
+      "flaky_members": [
+        "tests/test_indexer.py::TestIndexer::test_reindex_catalog"
+      ]
+    },
+    {
+      "id": "ce57ebaccc",
+      "signature": "assertionerror: assert <n> == <n>",
+      "category": "assertion",
+      "suspected_owner": "product",
+      "next_steps": [
+        "Compare expected vs actual values; check whether a recent product change altered behaviour.",
+        "If the change is intended, update the expectation; otherwise file a product bug with the diff.",
+        "Look at the cluster: many tests with the same assertion usually means one shared root cause."
+      ],
+      "test_ids": [
+        "tests.api.test_orders.TestOrders::test_order_total_includes_shipping"
+      ],
+      "tests": [
+        {
+          "test_id": "tests.api.test_orders.TestOrders::test_order_total_includes_shipping",
+          "name": "test_order_total_includes_shipping",
+          "suite": "tests.api.test_orders.TestOrders",
+          "file": "tests/api/test_orders.py",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 2,
+      "impact": 11,
+      "is_new": true,
+      "sample_message": "AssertionError: assert 1049 == 1099",
+      "sample_stack": "def test_order_total_includes_shipping(api):\n        order = api.create_order(items=[SKU_MUG], ship_to=UK)\n>       assert order.total_cents == 1099\nE       AssertionError: assert 1049 == 1099\n\ntests/api/test_orders.py:47: AssertionError",
+      "suites": [
+        "tests.api.test_orders.TestOrders"
+      ],
+      "formats": [
+        "junit"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "093bd46e79",
+      "signature": "assertionerror: assert 'tee-<n>' == 'mug-<n>'",
+      "category": "assertion",
+      "suspected_owner": "product",
+      "next_steps": [
+        "Compare expected vs actual values; check whether a recent product change altered behaviour.",
+        "If the change is intended, update the expectation; otherwise file a product bug with the diff.",
+        "Look at the cluster: many tests with the same assertion usually means one shared root cause."
+      ],
+      "test_ids": [
+        "tests/test_ranking.py::test_typo_tolerance[mugg]"
+      ],
+      "tests": [
+        {
+          "test_id": "tests/test_ranking.py::test_typo_tolerance[mugg]",
+          "name": "test_typo_tolerance[mugg]",
+          "suite": "tests/test_ranking.py",
+          "file": "tests/test_ranking.py",
+          "status": "failed",
+          "is_new": false,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 6,
+      "impact": 10,
+      "is_new": false,
+      "sample_message": "AssertionError: assert 'tee-404' == 'mug-001'",
+      "sample_stack": "query = 'mugg'\n>       assert search(query)[0].sku == 'mug-001'\nE       AssertionError: assert 'tee-404' == 'mug-001'\n\ntests/test_ranking.py:36: AssertionError",
+      "suites": [
+        "tests/test_ranking.py"
+      ],
+      "formats": [
+        "pytest-json"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "6ef20c43a4",
+      "signature": "condition with alias 'cart <n> expired' didn't complete within <n> milliseconds",
+      "category": "timeout",
+      "suspected_owner": "test",
+      "next_steps": [
+        "Check whether the operation got slower (recent commits, slower test data, cold caches).",
+        "Replace fixed sleeps with explicit waits on a condition; avoid raising timeouts blindly.",
+        "Compare the duration trend for this test across runs to separate slowness from hangs."
+      ],
+      "test_ids": [
+        "com.larkspur.cart.CartServiceTest::expiresStaleCarts"
+      ],
+      "tests": [
+        {
+          "test_id": "com.larkspur.cart.CartServiceTest::expiresStaleCarts",
+          "name": "expiresStaleCarts",
+          "suite": "com.larkspur.cart.CartServiceTest",
+          "file": null,
+          "status": "failed",
+          "is_new": false,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 6,
+      "impact": 10,
+      "is_new": false,
+      "sample_message": "Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds",
+      "sample_stack": "org.awaitility.core.ConditionTimeoutException: Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds",
+      "suites": [
+        "com.larkspur.cart.CartServiceTest"
+      ],
+      "formats": [
+        "junit"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "cc582b02d8",
+      "signature": "image not found: receiptprintedtoast (searched for <n> seconds)",
+      "category": "element_not_found",
+      "suspected_owner": "test",
+      "next_steps": [
+        "Verify the selector/image still matches the current UI (renamed ids, text, layout changes).",
+        "Prefer role/test-id locators (or refreshed reference images for Eggplant) over brittle CSS/XPath.",
+        "Check whether the element appears late: wait for the app state instead of the element alone."
+      ],
+      "test_ids": [
+        "LarkspurKiosk/PrintReceipt"
+      ],
+      "tests": [
+        {
+          "test_id": "LarkspurKiosk/PrintReceipt",
+          "name": "PrintReceipt",
+          "suite": "LarkspurKiosk",
+          "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 1,
+      "impact": 10,
+      "is_new": true,
+      "sample_message": "Image Not Found: ReceiptPrintedToast (searched for 8.0 seconds)",
+      "sample_stack": "2026-12-26T09:40:10.400000+00:00  Error  Image Not Found: ReceiptPrintedToast (searched for 8.0 seconds)\n2026-12-26T09:40:15.400000+00:00  Failure  PrintReceipt.script failed with 1 error",
+      "suites": [
+        "LarkspurKiosk"
+      ],
+      "formats": [
+        "eggplant"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "9bda3139ab",
+      "signature": "test timeout of <n>ms exceeded.",
+      "category": "timeout",
+      "suspected_owner": "test",
+      "next_steps": [
+        "Check whether the operation got slower (recent commits, slower test data, cold caches).",
+        "Replace fixed sleeps with explicit waits on a condition; avoid raising timeouts blindly.",
+        "Compare the duration trend for this test across runs to separate slowness from hangs."
+      ],
+      "test_ids": [
+        "search.spec.ts::finds mugs [chromium]"
+      ],
+      "tests": [
+        {
+          "test_id": "search.spec.ts::finds mugs [chromium]",
+          "name": "finds mugs",
+          "suite": "search.spec.ts",
+          "file": "search.spec.ts",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 1,
+      "impact": 10,
+      "is_new": true,
+      "sample_message": "Test timeout of 15000ms exceeded.",
+      "sample_stack": "Test timeout of 15000ms exceeded.\n    at e2e/spec.ts:1:1",
+      "suites": [
+        "search.spec.ts"
+      ],
+      "formats": [
+        "playwright"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "72fdd72ed0",
+      "signature": "timeouterror: locator.setinputfiles: timeout <n>ms exceeded.",
+      "category": "element_not_found",
+      "suspected_owner": "test",
+      "next_steps": [
+        "Verify the selector/image still matches the current UI (renamed ids, text, layout changes).",
+        "Prefer role/test-id locators (or refreshed reference images for Eggplant) over brittle CSS/XPath.",
+        "Check whether the element appears late: wait for the app state instead of the element alone."
+      ],
+      "test_ids": [
+        "account.spec.ts::Profile > updates profile avatar [chromium]"
+      ],
+      "tests": [
+        {
+          "test_id": "account.spec.ts::Profile > updates profile avatar [chromium]",
+          "name": "updates profile avatar",
+          "suite": "account.spec.ts > Profile",
+          "file": "account.spec.ts",
+          "status": "failed",
+          "is_new": true,
+          "is_flaky": false,
+          "attachments": [
+            "test-results/account-avatar-chromium-retry0/test-failed-1.png",
+            "test-results/account-avatar-chromium-retry1/test-failed-1.png",
+            "test-results/account-avatar-chromium-retry2/test-failed-1.png"
+          ]
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 1,
+      "impact": 10,
+      "is_new": true,
+      "sample_message": "TimeoutError: locator.setInputFiles: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByTestId('avatar-upload')",
+      "sample_stack": "TimeoutError: locator.setInputFiles: Timeout 10000ms exceeded.\n    at e2e/spec.ts:1:1",
+      "suites": [
+        "account.spec.ts > Profile"
+      ],
+      "formats": [
+        "playwright"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "91415c379d",
+      "signature": "expected:<refunded> but was:<pending>",
+      "category": "assertion",
+      "suspected_owner": "test",
+      "next_steps": [
+        "Compare expected vs actual values; check whether a recent product change altered behaviour.",
+        "If the change is intended, update the expectation; otherwise file a product bug with the diff.",
+        "Look at the cluster: many tests with the same assertion usually means one shared root cause."
+      ],
+      "test_ids": [
+        "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount"
+      ],
+      "tests": [
+        {
+          "test_id": "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount",
+          "name": "refundsPartialAmount",
+          "suite": "com.larkspur.payments.PaymentGatewayTest",
+          "file": null,
+          "status": "failed",
+          "is_new": false,
+          "is_flaky": true,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 3,
+      "impact": 7,
+      "is_new": false,
+      "sample_message": "expected:<REFUNDED> but was:<PENDING>",
+      "sample_stack": "org.opentest4j.AssertionFailedError: expected:<REFUNDED> but was:<PENDING>\n\tat com.larkspur.payments.PaymentGatewayTest.refundsPartialAmount(PaymentGatewayTest.java:118)",
+      "suites": [
+        "com.larkspur.payments.PaymentGatewayTest"
+      ],
+      "formats": [
+        "junit"
+      ],
+      "flaky_members": [
+        "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount"
+      ]
+    },
+    {
+      "id": "d994be10b2",
+      "signature": "error: expect(received).tohavetext(expected)",
+      "category": "assertion",
+      "suspected_owner": "product",
+      "next_steps": [
+        "Compare expected vs actual values; check whether a recent product change altered behaviour.",
+        "If the change is intended, update the expectation; otherwise file a product bug with the diff.",
+        "Look at the cluster: many tests with the same assertion usually means one shared root cause."
+      ],
+      "test_ids": [
+        "checkout.spec.ts::Checkout > shows order confirmation number [chromium]"
+      ],
+      "tests": [
+        {
+          "test_id": "checkout.spec.ts::Checkout > shows order confirmation number [chromium]",
+          "name": "shows order confirmation number",
+          "suite": "checkout.spec.ts > Checkout",
+          "file": "checkout.spec.ts",
+          "status": "failed",
+          "is_new": false,
+          "is_flaky": false,
+          "attachments": [
+            "test-results/checkout-confirmation-chromium-retry0/test-failed-1.png",
+            "test-results/checkout-confirmation-chromium-retry1/test-failed-1.png",
+            "test-results/checkout-confirmation-chromium-retry2/test-failed-1.png"
+          ]
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 2,
+      "impact": 6,
+      "is_new": false,
+      "sample_message": "Error: expect(received).toHaveText(expected)\n\nExpected pattern: /Order #LK-\\d{6}/\nReceived string: \"Order #undefined\"",
+      "sample_stack": "Error: expect(received).toHaveText(expected)\n    at e2e/spec.ts:1:1",
+      "suites": [
+        "checkout.spec.ts > Checkout"
+      ],
+      "formats": [
+        "playwright"
+      ],
+      "flaky_members": []
+    },
+    {
+      "id": "4be8e4b135",
+      "signature": "expected:<<n>> but was:<<n>>",
+      "category": "assertion",
+      "suspected_owner": "product",
+      "next_steps": [
+        "Compare expected vs actual values; check whether a recent product change altered behaviour.",
+        "If the change is intended, update the expectation; otherwise file a product bug with the diff.",
+        "Look at the cluster: many tests with the same assertion usually means one shared root cause."
+      ],
+      "test_ids": [
+        "com.larkspur.cart.CartServiceTest::appliesPercentageDiscount"
+      ],
+      "tests": [
+        {
+          "test_id": "com.larkspur.cart.CartServiceTest::appliesPercentageDiscount",
+          "name": "appliesPercentageDiscount",
+          "suite": "com.larkspur.cart.CartServiceTest",
+          "file": null,
+          "status": "failed",
+          "is_new": false,
+          "is_flaky": false,
+          "attachments": []
+        }
+      ],
+      "occurrences": 1,
+      "runs_affected": 2,
+      "impact": 6,
+      "is_new": false,
+      "sample_message": "expected:<90.00> but was:<89.99>",
+      "sample_stack": "org.opentest4j.AssertionFailedError: expected:<90.00> but was:<89.99>\n\tat com.larkspur.cart.CartServiceTest.appliesPercentageDiscount(CartServiceTest.java:74)",
+      "suites": [
+        "com.larkspur.cart.CartServiceTest"
+      ],
+      "formats": [
+        "junit"
+      ],
+      "flaky_members": []
+    }
+  ],
+  "new_failures": [
+    {
+      "test_id": "LarkspurKiosk/PrintReceipt",
+      "name": "PrintReceipt",
+      "suite": "LarkspurKiosk",
+      "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+      "status": "failed",
+      "category": "element_not_found",
+      "signature": "image not found: receiptprintedtoast (searched for <n> seconds)",
+      "cluster_id": "cc582b02d8",
+      "message": "Image Not Found: ReceiptPrintedToast (searched for 8.0 seconds)",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "eggplant"
+    },
+    {
+      "test_id": "account.spec.ts::Profile > updates profile avatar [chromium]",
+      "name": "updates profile avatar",
+      "suite": "account.spec.ts > Profile",
+      "file": "account.spec.ts",
+      "status": "failed",
+      "category": "element_not_found",
+      "signature": "timeouterror: locator.setinputfiles: timeout <n>ms exceeded.",
+      "cluster_id": "72fdd72ed0",
+      "message": "TimeoutError: locator.setInputFiles: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByTestId('avatar-upload')",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [
+        "test-results/account-avatar-chromium-retry0/test-failed-1.png",
+        "test-results/account-avatar-chromium-retry1/test-failed-1.png",
+        "test-results/account-avatar-chromium-retry2/test-failed-1.png"
+      ],
+      "source_format": "playwright"
+    },
+    {
+      "test_id": "search.spec.ts::finds mugs [chromium]",
+      "name": "finds mugs",
+      "suite": "search.spec.ts",
+      "file": "search.spec.ts",
+      "status": "failed",
+      "category": "timeout",
+      "signature": "test timeout of <n>ms exceeded.",
+      "cluster_id": "9bda3139ab",
+      "message": "Test timeout of 15000ms exceeded.",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "playwright"
+    },
+    {
+      "test_id": "tests.api.test_orders.TestOrders::test_order_total_includes_shipping",
+      "name": "test_order_total_includes_shipping",
+      "suite": "tests.api.test_orders.TestOrders",
+      "file": "tests/api/test_orders.py",
+      "status": "failed",
+      "category": "assertion",
+      "signature": "assertionerror: assert <n> == <n>",
+      "cluster_id": "ce57ebaccc",
+      "message": "AssertionError: assert 1049 == 1099",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "junit"
+    },
+    {
+      "test_id": "tests.api.test_search::test_search_by_sku[MUG-001]",
+      "name": "test_search_by_sku[MUG-001]",
+      "suite": "tests.api.test_search",
+      "file": "tests/api/test_search.py",
+      "status": "failed",
+      "category": "network",
+      "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+      "cluster_id": "c64b8e74fa",
+      "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-2', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "junit"
+    },
+    {
+      "test_id": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+      "name": "test_reindex_catalog",
+      "suite": "tests/test_indexer.py::TestIndexer",
+      "file": "tests/test_indexer.py",
+      "status": "failed",
+      "category": "network",
+      "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+      "cluster_id": "c64b8e74fa",
+      "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-1', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+      "run_id": "ci-1046",
+      "is_flaky": true,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "pytest-json"
+    },
+    {
+      "test_id": "tests/test_ranking.py::test_exact_match_ranks_first",
+      "name": "test_exact_match_ranks_first",
+      "suite": "tests/test_ranking.py",
+      "file": "tests/test_ranking.py",
+      "status": "failed",
+      "category": "network",
+      "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+      "cluster_id": "c64b8e74fa",
+      "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-0', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "pytest-json"
+    }
+  ],
+  "known_failures": [
+    {
+      "test_id": "checkout.spec.ts::Checkout > shows order confirmation number [chromium]",
+      "name": "shows order confirmation number",
+      "suite": "checkout.spec.ts > Checkout",
+      "file": "checkout.spec.ts",
+      "status": "failed",
+      "category": "assertion",
+      "signature": "error: expect(received).tohavetext(expected)",
+      "cluster_id": "d994be10b2",
+      "message": "Error: expect(received).toHaveText(expected)\n\nExpected pattern: /Order #LK-\\d{6}/\nReceived string: \"Order #undefined\"",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [
+        "test-results/checkout-confirmation-chromium-retry0/test-failed-1.png",
+        "test-results/checkout-confirmation-chromium-retry1/test-failed-1.png",
+        "test-results/checkout-confirmation-chromium-retry2/test-failed-1.png"
+      ],
+      "source_format": "playwright"
+    },
+    {
+      "test_id": "com.larkspur.cart.CartServiceTest::appliesPercentageDiscount",
+      "name": "appliesPercentageDiscount",
+      "suite": "com.larkspur.cart.CartServiceTest",
+      "file": null,
+      "status": "failed",
+      "category": "assertion",
+      "signature": "expected:<<n>> but was:<<n>>",
+      "cluster_id": "4be8e4b135",
+      "message": "expected:<90.00> but was:<89.99>",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "junit"
+    },
+    {
+      "test_id": "com.larkspur.cart.CartServiceTest::expiresStaleCarts",
+      "name": "expiresStaleCarts",
+      "suite": "com.larkspur.cart.CartServiceTest",
+      "file": null,
+      "status": "failed",
+      "category": "timeout",
+      "signature": "condition with alias 'cart <n> expired' didn't complete within <n> milliseconds",
+      "cluster_id": "6ef20c43a4",
+      "message": "Condition with alias 'cart 1185 expired' didn't complete within 1000 milliseconds",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "junit"
+    },
+    {
+      "test_id": "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount",
+      "name": "refundsPartialAmount",
+      "suite": "com.larkspur.payments.PaymentGatewayTest",
+      "file": null,
+      "status": "failed",
+      "category": "assertion",
+      "signature": "expected:<refunded> but was:<pending>",
+      "cluster_id": "91415c379d",
+      "message": "expected:<REFUNDED> but was:<PENDING>",
+      "run_id": "ci-1046",
+      "is_flaky": true,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "junit"
+    },
+    {
+      "test_id": "tests/test_ranking.py::test_typo_tolerance[mugg]",
+      "name": "test_typo_tolerance[mugg]",
+      "suite": "tests/test_ranking.py",
+      "file": "tests/test_ranking.py",
+      "status": "failed",
+      "category": "assertion",
+      "signature": "assertionerror: assert 'tee-<n>' == 'mug-<n>'",
+      "cluster_id": "093bd46e79",
+      "message": "AssertionError: assert 'tee-404' == 'mug-001'",
+      "run_id": "ci-1046",
+      "is_flaky": false,
+      "quarantined": false,
+      "attachments": [],
+      "source_format": "pytest-json"
+    }
+  ],
+  "flaky": [
+    {
+      "test_id": "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount",
+      "name": "refundsPartialAmount",
+      "suite": "com.larkspur.payments.PaymentGatewayTest",
+      "runs": 6,
+      "passes": 3,
+      "failures": 3,
+      "flips": 5,
+      "flip_rate": 1.0,
+      "retry_passes": 0,
+      "mixed_groups": 1,
+      "score": 1.0,
+      "is_flaky": true,
+      "last_status": "failed",
+      "reasons": [
+        "passed and failed on the same commit/config (1x)",
+        "5 pass/fail flips over 6 runs (rate 1.00)"
+      ],
+      "history": "PFPFPF"
+    },
+    {
+      "test_id": "tests.api.test_orders.TestOrders::test_list_orders_paginates",
+      "name": "test_list_orders_paginates",
+      "suite": "tests.api.test_orders.TestOrders",
+      "runs": 6,
+      "passes": 5,
+      "failures": 1,
+      "flips": 2,
+      "flip_rate": 0.4,
+      "retry_passes": 0,
+      "mixed_groups": 1,
+      "score": 1.0,
+      "is_flaky": true,
+      "last_status": "passed",
+      "reasons": [
+        "passed and failed on the same commit/config (1x)"
+      ],
+      "history": "PFPPPP"
+    },
+    {
+      "test_id": "LarkspurKiosk/Login",
+      "name": "Login",
+      "suite": "LarkspurKiosk",
+      "runs": 6,
+      "passes": 4,
+      "failures": 2,
+      "flips": 4,
+      "flip_rate": 0.8,
+      "retry_passes": 0,
+      "mixed_groups": 0,
+      "score": 0.8,
+      "is_flaky": true,
+      "last_status": "passed",
+      "reasons": [
+        "4 pass/fail flips over 6 runs (rate 0.80)"
+      ],
+      "history": "PPFPFP"
+    },
+    {
+      "test_id": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+      "name": "test_reindex_catalog",
+      "suite": "tests/test_indexer.py::TestIndexer",
+      "runs": 6,
+      "passes": 4,
+      "failures": 2,
+      "flips": 3,
+      "flip_rate": 0.6,
+      "retry_passes": 0,
+      "mixed_groups": 0,
+      "score": 0.6,
+      "is_flaky": true,
+      "last_status": "failed",
+      "reasons": [
+        "3 pass/fail flips over 6 runs (rate 0.60)"
+      ],
+      "history": "PPFPPF"
+    },
+    {
+      "test_id": "checkout.spec.ts::Checkout > guest can pay with card [chromium]",
+      "name": "guest can pay with card",
+      "suite": "checkout.spec.ts > Checkout",
+      "runs": 6,
+      "passes": 6,
+      "failures": 0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "retry_passes": 3,
+      "mixed_groups": 0,
+      "score": 0.5,
+      "is_flaky": true,
+      "last_status": "flaky",
+      "reasons": [
+        "passed after retry in 3 of 6 runs"
+      ],
+      "history": "PKPKPK"
+    },
+    {
+      "test_id": "tests/test_suggest.py::test_autocomplete_latency",
+      "name": "test_autocomplete_latency",
+      "suite": "tests/test_suggest.py",
+      "runs": 6,
+      "passes": 6,
+      "failures": 0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "retry_passes": 3,
+      "mixed_groups": 0,
+      "score": 0.5,
+      "is_flaky": true,
+      "last_status": "flaky",
+      "reasons": [
+        "passed after retry in 3 of 6 runs"
+      ],
+      "history": "KPPKPK"
+    },
+    {
+      "test_id": "com.larkspur.cart.CartServiceTest::recalculatesTaxOnAddressChange",
+      "name": "recalculatesTaxOnAddressChange",
+      "suite": "com.larkspur.cart.CartServiceTest",
+      "runs": 6,
+      "passes": 6,
+      "failures": 0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "retry_passes": 2,
+      "mixed_groups": 0,
+      "score": 0.333,
+      "is_flaky": true,
+      "last_status": "passed",
+      "reasons": [
+        "passed after retry in 2 of 6 runs"
+      ],
+      "history": "PKPPKP"
+    }
+  ],
+  "quarantine": [
+    "com.larkspur.payments.PaymentGatewayTest::refundsPartialAmount",
+    "tests.api.test_orders.TestOrders::test_list_orders_paginates",
+    "LarkspurKiosk/Login",
+    "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+    "checkout.spec.ts::Checkout > guest can pay with card [chromium]",
+    "tests/test_suggest.py::test_autocomplete_latency",
+    "com.larkspur.cart.CartServiceTest::recalculatesTaxOnAddressChange"
+  ],
+  "trends": [
+    {
+      "run_id": "ci-1041",
+      "timestamp": "2026-12-21T09:02:00+00:00",
+      "commit": "a1c9e02",
+      "counts": {
+        "passed": 21,
+        "failed": 2,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 1,
+        "total": 27
+      },
+      "pass_rate": 0.9167,
+      "is_input": true
+    },
+    {
+      "run_id": "ci-1042",
+      "timestamp": "2026-12-22T09:02:00+00:00",
+      "commit": "a1c9e02",
+      "counts": {
+        "passed": 18,
+        "failed": 4,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      },
+      "pass_rate": 0.8333,
+      "is_input": true
+    },
+    {
+      "run_id": "ci-1043",
+      "timestamp": "2026-12-23T09:02:00+00:00",
+      "commit": "b7d3f41",
+      "counts": {
+        "passed": 16,
+        "failed": 3,
+        "error": 5,
+        "skipped": 3,
+        "flaky": 0,
+        "total": 27
+      },
+      "pass_rate": 0.6667,
+      "is_input": true
+    },
+    {
+      "run_id": "ci-1044",
+      "timestamp": "2026-12-24T09:02:00+00:00",
+      "commit": "c2e8a90",
+      "counts": {
+        "passed": 19,
+        "failed": 3,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      },
+      "pass_rate": 0.875,
+      "is_input": true
+    },
+    {
+      "run_id": "ci-1045",
+      "timestamp": "2026-12-25T09:02:00+00:00",
+      "commit": "d4f6b13",
+      "counts": {
+        "passed": 18,
+        "failed": 5,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 1,
+        "total": 27
+      },
+      "pass_rate": 0.7917,
+      "is_input": true
+    },
+    {
+      "run_id": "ci-1046",
+      "timestamp": "2026-12-26T09:02:00+00:00",
+      "commit": "e9a0c57",
+      "counts": {
+        "passed": 10,
+        "failed": 12,
+        "error": 0,
+        "skipped": 3,
+        "flaky": 2,
+        "total": 27
+      },
+      "pass_rate": 0.5,
+      "is_input": true
+    }
+  ],
+  "llm_summary": null,
+  "gate": {
+    "passed": false,
+    "exit_code": 1,
+    "reason": "gate FAILED: 7 new failure(s) (max allowed 0), 5 known",
+    "max_new_failures": 0,
+    "ignore_flaky": false,
+    "new_failures": 7,
+    "known_failures": 5,
+    "blocking": [
+      {
+        "test_id": "LarkspurKiosk/PrintReceipt",
+        "name": "PrintReceipt",
+        "suite": "LarkspurKiosk",
+        "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+        "status": "failed",
+        "category": "element_not_found",
+        "signature": "image not found: receiptprintedtoast (searched for <n> seconds)",
+        "cluster_id": "cc582b02d8",
+        "message": "Image Not Found: ReceiptPrintedToast (searched for 8.0 seconds)",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "eggplant"
+      },
+      {
+        "test_id": "account.spec.ts::Profile > updates profile avatar [chromium]",
+        "name": "updates profile avatar",
+        "suite": "account.spec.ts > Profile",
+        "file": "account.spec.ts",
+        "status": "failed",
+        "category": "element_not_found",
+        "signature": "timeouterror: locator.setinputfiles: timeout <n>ms exceeded.",
+        "cluster_id": "72fdd72ed0",
+        "message": "TimeoutError: locator.setInputFiles: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByTestId('avatar-upload')",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [
+          "test-results/account-avatar-chromium-retry0/test-failed-1.png",
+          "test-results/account-avatar-chromium-retry1/test-failed-1.png",
+          "test-results/account-avatar-chromium-retry2/test-failed-1.png"
+        ],
+        "source_format": "playwright"
+      },
+      {
+        "test_id": "search.spec.ts::finds mugs [chromium]",
+        "name": "finds mugs",
+        "suite": "search.spec.ts",
+        "file": "search.spec.ts",
+        "status": "failed",
+        "category": "timeout",
+        "signature": "test timeout of <n>ms exceeded.",
+        "cluster_id": "9bda3139ab",
+        "message": "Test timeout of 15000ms exceeded.",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "playwright"
+      },
+      {
+        "test_id": "tests.api.test_orders.TestOrders::test_order_total_includes_shipping",
+        "name": "test_order_total_includes_shipping",
+        "suite": "tests.api.test_orders.TestOrders",
+        "file": "tests/api/test_orders.py",
+        "status": "failed",
+        "category": "assertion",
+        "signature": "assertionerror: assert <n> == <n>",
+        "cluster_id": "ce57ebaccc",
+        "message": "AssertionError: assert 1049 == 1099",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "junit"
+      },
+      {
+        "test_id": "tests.api.test_search::test_search_by_sku[MUG-001]",
+        "name": "test_search_by_sku[MUG-001]",
+        "suite": "tests.api.test_search",
+        "file": "tests/api/test_search.py",
+        "status": "failed",
+        "category": "network",
+        "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+        "cluster_id": "c64b8e74fa",
+        "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-2', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "junit"
+      },
+      {
+        "test_id": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+        "name": "test_reindex_catalog",
+        "suite": "tests/test_indexer.py::TestIndexer",
+        "file": "tests/test_indexer.py",
+        "status": "failed",
+        "category": "network",
+        "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+        "cluster_id": "c64b8e74fa",
+        "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-1', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+        "run_id": "ci-1046",
+        "is_flaky": true,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "pytest-json"
+      },
+      {
+        "test_id": "tests/test_ranking.py::test_exact_match_ranks_first",
+        "name": "test_exact_match_ranks_first",
+        "suite": "tests/test_ranking.py",
+        "file": "tests/test_ranking.py",
+        "status": "failed",
+        "category": "network",
+        "signature": "requests.exceptions.connectionerror: httpconnectionpool(host='opensearch-<n>', port=<n>): max retries exceeded with url: <path> (caused by newconnectionerror: [errno <n>] connection refused)",
+        "cluster_id": "c64b8e74fa",
+        "message": "requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-0', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)",
+        "run_id": "ci-1046",
+        "is_flaky": false,
+        "quarantined": false,
+        "attachments": [],
+        "source_format": "pytest-json"
+      }
+    ],
+    "ignored": []
+  }
+}

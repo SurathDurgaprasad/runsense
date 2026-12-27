@@ -1,0 +1,218 @@
+# runsense
+
+Test-failure triage for CI. runsense reads test results from four kinds of tools and converts them into one model. It groups failures that share an error signature into clusters and puts each cluster in a category. It separates new failures from known ones, scores flaky tests across runs, and gates the build. Output is a single-file HTML report, JSON and Markdown (for a PR comment). The same functions are available over MCP.
+
+All sample data in this repository is made up (a fictional "Larkspur" shop). runsense makes no network calls, except the optional LLM summary, which is off by default.
+
+- **Parsers**:
+  - JUnit XML: generic, Maven Surefire (including `flakyFailure`/`rerunFailure`), `pytest --junitxml`, and nested `<testsuites>`.
+  - Playwright JSON reporter: retries, the `flaky` status, attachment paths.
+  - pytest-json-report: `rerun` entries, xfail/xpass.
+  - Eggplant Functional/DAI-style results: `RunHistory.csv` + `LogFile.txt`. See [Eggplant format](#eggplant-format-assumed).
+- **Normalised model**: suite, test id, name, file, status (`passed`/`failed`/`error`/`skipped`/`flaky`), duration, message, stack trace, retries, run id, timestamp. Attachments, source format and phase (setup/call/teardown) are kept too.
+- **Triage**:
+  - Failures are clustered by a normalised signature, with numbers, hex, UUIDs, paths, URLs, timestamps and line numbers removed.
+  - Each cluster gets a category: assertion, timeout, element not found / locator, network, environment/config, infra/OOM, setup/teardown, or unclassified.
+  - Each cluster gets a likely owner (product, test or infra) and suggested next steps.
+  - Clusters are ranked by impact.
+- **Flaky detection**: across runs from the inputs plus an optional local SQLite history. A test is flaky when any of these is true:
+  - it passed only after a retry (Playwright `flaky` is honoured);
+  - it both passed and failed on the same commit and config;
+  - it flipped between pass and fail at least 3 times at a rate at or above `--flip-threshold` (default 0.3).
+  
+  Each test gets a score from 0 to 1. A quarantine list is written out.
+- **Reports**: self-contained HTML (inline CSS and SVG, no external requests), JSON and Markdown. runsense never posts anything.
+- **CI gate**: `runsense gate` exits 0 (pass), 1 (gate failed) or 2 (usage or parse error).
+- **MCP server**: built on the official MCP Python SDK (`mcp` 2.x, stdio transport). Tools: `analyze_results`, `list_clusters`, `get_flaky_tests`, `gate_check`, `render_markdown`.
+
+A sample report built from the fixtures is in [`examples/report.html`](examples/report.html), with [`report.md`](examples/report.md) and [`report.json`](examples/report.json) alongside it.
+
+## Setup (Windows, Python 3.14)
+
+```powershell
+cd runsense
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+# optional LLM summary support
+.venv\Scripts\python -m pip install -e ".[llm]"
+```
+
+Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime); `pytest` and `pytest-asyncio` (dev); `anthropic` (optional). All of them install on Python 3.14. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
+
+## Usage
+
+```powershell
+# Analyse results: files, directories (recursive) and globs can be mixed.
+# Directories and globs pick up .xml/.json/.csv and LogFile.txt only.
+runsense analyze --results "fixtures/runs" --html out/report.html --json out/report.json --md out/report.md
+
+# Store runs in local history (SQLite, default .runsense/history.db)
+runsense ingest --results "fixtures/runs/ci-104*" fixtures/runs/eggplant --db .runsense/history.db
+
+# Write a baseline of currently failing tests (optionally with the quarantine list)
+runsense baseline --results fixtures/runs/ci-1045 --output baseline.json --db .runsense/history.db --with-quarantine
+
+# CI gate
+runsense gate --results "results/**/*.xml" "results/playwright.json" --max-new-failures 0 --ignore-flaky --baseline baseline.json --db .runsense/history.db
+
+# Flakiness scores and quarantine list (.json with details, or .txt with one test id per line)
+runsense flaky --results fixtures/runs --output quarantine.txt --min-score 0.2
+```
+
+Common options:
+- `--run-id`, `--commit`, `--branch` and `--config` override the metadata in the files.
+- `--flip-threshold` sets the flip rate at which a test counts as flaky.
+- `--quarantine-score` sets the minimum score for the quarantine list.
+- `--llm-summary` adds an LLM-written summary to the reports.
+
+`python -m runsense ...` works the same as the `runsense` command.
+
+### What counts as "new"
+
+The current state is the latest result of each test across the input runs. A failing test is **known** in either of these cases:
+- it is in the baseline (matched by test id or by signature);
+- it failed with the **same signature** in an earlier run, from the inputs or from the history db.
+
+Every other failing test is **new**. A test that failed before for a different reason counts as a new failure mode. Quarantined tests (from the baseline) never block the gate. Flaky tests block it unless you pass `--ignore-flaky`.
+
+### Gate exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Gate passed: new failures <= `--max-new-failures` |
+| 1 | Gate failed |
+| 2 | Usage error, unreadable or unknown results file, no files matched, bad baseline |
+
+### Run metadata
+
+Results from different tools are joined into one CI run by run id. runsense reads these keys:
+- `runsense.run_id`, `runsense.commit`, `runsense.branch`, `runsense.config`
+- or the plain names: `run_id`, `commit`, `branch`, `config`
+
+They are read from JUnit `<property>` elements, Playwright `config.metadata`, pytest-json-report `environment`, and the Eggplant `RunID` column. Files without a run id that are passed in one invocation are treated as one run, for example sharded JUnit files. CLI flags override the file values.
+
+## GitHub Actions example (text only, not installed anywhere)
+
+```yaml
+# .github/workflows/tests.yml (excerpt)
+- name: Run tests
+  run: |
+    pytest --junitxml=results/api.xml || true
+    npx playwright test --reporter=json > results/playwright.json || true
+- name: Restore runsense history
+  uses: actions/cache@v4
+  with:
+    path: .runsense
+    key: runsense-${{ github.ref_name }}-${{ github.run_id }}
+    restore-keys: runsense-${{ github.ref_name }}-
+- name: Triage and gate
+  run: |
+    pip install ./tools/runsense
+    runsense gate --results results --commit "${{ github.sha }}" --run-id "gh-${{ github.run_id }}" \
+      --baseline .runsense/baseline.json --db .runsense/history.db \
+      --max-new-failures 0 --ignore-flaky --html runsense-report.html --md runsense-comment.md
+- name: Remember this run
+  if: always()
+  run: runsense ingest --results results --commit "${{ github.sha }}" --run-id "gh-${{ github.run_id }}" --db .runsense/history.db
+- uses: actions/upload-artifact@v4
+  if: always()
+  with: { name: runsense-report, path: "runsense-report.html" }
+# Posting runsense-comment.md to the PR is left to your own step (runsense never posts).
+```
+
+## MCP server
+
+Start it with `runsense-mcp` or `python -m runsense.mcp_server`. It uses the stdio transport and reads local paths only.
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `analyze_results` | `paths`, `baseline?`, `db?`, `flip_threshold?` | summary, top 5 clusters, new/known failures, flaky test ids |
+| `list_clusters` | `paths`, `limit?`, `category?`, `baseline?`, `db?` | clusters ranked by impact, with a sample message and stack trace |
+| `get_flaky_tests` | `paths?`, `db?`, `min_score?`, `flip_threshold?` | flakiness details and the quarantine list |
+| `gate_check` | `paths`, `max_new_failures?`, `ignore_flaky?`, `baseline?`, `db?` | gate result (`passed`, `exit_code`, `blocking`, `ignored`) |
+| `render_markdown` | `paths`, `baseline?`, `db?`, `max_new_failures?`, `ignore_flaky?` | Markdown report text |
+
+Bad input, such as no matching files, an unreadable file or a bad baseline, comes back as a tool error with a readable message.
+
+Sample MCP client config, for example for Claude Desktop or Claude Code. Adjust the paths; this project does not edit your own config:
+
+```json
+{
+  "mcpServers": {
+    "runsense": {
+      "command": "C:\\path\\to\\runsense\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "runsense.mcp_server"],
+      "env": { "RUNSENSE_DB": "C:\\path\\to\\runsense\\.runsense\\history.db" }
+    }
+  }
+}
+```
+
+## Environment variables
+
+Copy `.env.example`. runsense reads variables from the process environment only; it does not load `.env` files itself.
+
+| Variable | Used for |
+|---|---|
+| `ANTHROPIC_API_KEY` | Optional. Enables `--llm-summary`. Without it, runsense prints a warning and carries on. |
+| `RUNSENSE_LLM_MODEL` | Optional. Model for the summary (default `claude-opus-5-5`). |
+| `RUNSENSE_DB` | Optional. Default history db for `analyze`/`gate`/`flaky`/`baseline` (and `ingest`, which otherwise uses `.runsense/history.db`). |
+
+No secrets are hardcoded. The LLM summary sends only these: counts, cluster signatures and categories, test ids, and flaky test ids. It never sends stack traces or attachments. It is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
+
+## Eggplant format (assumed)
+
+Real Eggplant Functional / DAI result layouts differ by version and configuration. runsense supports this documented layout; adapt your export to it if yours differs:
+
+```
+<Suite>.suite/Results/<Script>/RunHistory.csv
+<Suite>.suite/Results/<Script>/<YYYYMMDD_HHMMSS>/LogFile.txt
+```
+
+`RunHistory.csv` has one row per execution of the script:
+
+```
+RunDate,Status,Duration,Errors,Warnings,Exceptions,LogFile[,RunID]
+2026-12-19 10:15:03 +0000,Failure,00:01:12,1,0,0,20261219_101503/LogFile.txt
+```
+
+- `Status` is `Success`, `Failure` or `Error`. Any other value is treated as an error.
+- `Duration` is `HH:MM:SS` or seconds.
+- `LogFile` is relative to the CSV.
+- `RunID` is an optional runsense extension that joins the row to a CI run id. Without it, the id is `eggplant-<suite>-<timestamp>`.
+
+`LogFile.txt` is tab-separated, with the columns `timestamp`, `event`, `argument` and `details`. The events runsense uses:
+- `START`, with details `Running <Script>.script (suite <Suite>)`
+- `Error`, `Exception`, `Failure`, `Success`, `Warning`
+- `END`, with details `Duration HH:MM:SS`
+
+The message comes from the first `Error` line, or from the first `Exception` line when the script was aborted by an exception. The "stack trace" is the list of problem lines. The test id is `<Suite>/<Script>`. When a directory is loaded, LogFile.txt files under a script folder that has a RunHistory.csv are not loaded again on their own.
+
+## Architecture
+
+```
+src/runsense/
+  model.py         TestResult / Run / Status: the normalised model
+  parsers/         junit.py, playwright.py, pytest_json.py, eggplant.py, common.py; detect_format + parse_file
+  loader.py        path/glob/directory expansion, merging files into runs by run id
+  signature.py     message normalisation -> clustering signature
+  categorize.py    category rules, likely owner, next steps
+  flaky.py         flakiness scoring + quarantine list
+  history.py       SQLite history store (runs + results)
+  baseline.py      known-failure / quarantine baseline file
+  analysis.py      pipeline: current snapshot, clusters, new vs known, flaky, trends
+  gate.py          gate evaluation + exit codes
+  report/          html.py (single file, inline CSS/SVG), markdown.py, JSON in __init__.py
+  llm.py           optional Summarizer (Anthropic SDK, injectable client)
+  cli.py           argparse CLI (analyze, gate, ingest, flaky, baseline)
+  mcp_server.py    MCPServer (stdio) tools
+scripts/generate_fixtures.py   deterministic multi-run fixture generator
+fixtures/parsers/  hand-written fixtures per format/variant
+fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regression, outage cases
+```
+
+Data flow: parsers produce `Run`s. The loader merges them by run id. `analyze()` combines them with the history db and the baseline, which gives an `Analysis`. The gate, the renderers, the CLI and the MCP tools all consume that `Analysis`.
+
+Clustering detail: the signature is the first meaningful line of the message (or of the stack trace when the message is empty), normalised. The cluster category comes from the cluster's first member. Impact = 3 x tests + runs it appeared in + 5 if new + a category weight (infra, environment and setup score higher because they block many tests).
+
+See [TESTING.md](TESTING.md) for the test suite and known gaps.

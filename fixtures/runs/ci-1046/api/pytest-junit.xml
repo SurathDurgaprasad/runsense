@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="2" skipped="0" tests="5" time="1.6" timestamp="2026-12-26T09:05:00.000000+00:00" hostname="ci-agent-06">
+    <properties>
+      <property name="runsense.run_id" value="ci-1046"/>
+      <property name="runsense.commit" value="e9a0c57"/>
+      <property name="runsense.config" value="py3.12-linux"/>
+    </properties>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_create_order" file="tests/api/test_orders.py" line="18" time="0.311"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_order_total_includes_shipping" file="tests/api/test_orders.py" line="42" time="0.288"><failure message="AssertionError: assert 1049 == 1099">def test_order_total_includes_shipping(api):
+        order = api.create_order(items=[SKU_MUG], ship_to=UK)
+&gt;       assert order.total_cents == 1099
+E       AssertionError: assert 1049 == 1099
+
+tests/api/test_orders.py:47: AssertionError</failure></testcase>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_refund_order" file="tests/api/test_orders.py" line="60" time="0.402"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_list_orders_paginates" file="tests/api/test_orders.py" line="77" time="0.480"/>
+    <testcase classname="tests.api.test_search" name="test_search_by_sku[MUG-001]" file="tests/api/test_search.py" line="9" time="3.020"><failure message="requests.exceptions.ConnectionError: HTTPConnectionPool(host='opensearch-2', port=9200): Max retries exceeded with url: /catalog/_search (Caused by NewConnectionError: [Errno 111] Connection refused)">tests/api/test_search.py:14: ConnectionError</failure></testcase>
+  </testsuite>
+</testsuites>

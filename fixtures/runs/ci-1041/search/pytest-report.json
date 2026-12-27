@@ -1,0 +1,150 @@
+{
+  "created": 1797844200,
+  "duration": 8.1,
+  "exitcode": 1,
+  "root": "/home/runner/work/larkspur-search",
+  "environment": {
+    "Python": "3.12.7",
+    "runsense.run_id": "ci-1041",
+    "runsense.commit": "a1c9e02",
+    "runsense.config": "py3.12-linux"
+  },
+  "summary": {
+    "total": 6
+  },
+  "tests": [
+    {
+      "nodeid": "tests/test_ranking.py::test_exact_match_ranks_first",
+      "lineno": 12,
+      "outcome": "passed",
+      "keywords": [
+        "test_exact_match_ranks_first"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 0.15,
+        "outcome": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/test_ranking.py::test_typo_tolerance[mugg]",
+      "lineno": 30,
+      "outcome": "failed",
+      "keywords": [
+        "test_typo_tolerance[mugg]"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 0.231,
+        "outcome": "failed",
+        "crash": {
+          "path": "tests/test_ranking.py",
+          "lineno": 36,
+          "message": "AssertionError: assert 'tee-404' == 'mug-001'"
+        },
+        "longrepr": "query = 'mugg'\n>       assert search(query)[0].sku == 'mug-001'\nE       AssertionError: assert 'tee-404' == 'mug-001'\n\ntests/test_ranking.py:36: AssertionError"
+      }
+    },
+    {
+      "nodeid": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+      "lineno": 8,
+      "outcome": "passed",
+      "keywords": [
+        "test_reindex_catalog"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 1.4,
+        "outcome": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_autocomplete_latency",
+      "lineno": 4,
+      "outcome": "rerun",
+      "keywords": [
+        "test_autocomplete_latency"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 1.2,
+        "outcome": "failed",
+        "crash": {
+          "path": "tests/test_suggest.py",
+          "lineno": 9,
+          "message": "AssertionError: autocomplete took 700ms (> 500ms budget)"
+        },
+        "longrepr": "tests/test_suggest.py:9: AssertionError: autocomplete took 700ms (> 500ms budget)"
+      }
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_autocomplete_latency",
+      "lineno": 4,
+      "outcome": "passed",
+      "keywords": [
+        "test_autocomplete_latency"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 0.31,
+        "outcome": "passed"
+      }
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_handles_emoji",
+      "lineno": 15,
+      "outcome": "xfailed",
+      "keywords": [
+        "test_handles_emoji"
+      ],
+      "setup": {
+        "duration": 0.001,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "duration": 0.0004,
+        "outcome": "passed"
+      },
+      "call": {
+        "duration": 0.01,
+        "outcome": "skipped",
+        "longrepr": "known tokenizer limitation"
+      }
+    }
+  ]
+}

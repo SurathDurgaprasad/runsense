@@ -1,0 +1,4 @@
+2026-12-24 09:40:00.050 +0000	START		Running PrintReceipt.script (suite LarkspurKiosk)
+2026-12-24 09:40:01.000 +0000	Connect		SUT kiosk-win11-04 via VNC
+2026-12-24 09:40:10.400 +0000	Success		PrintReceipt.script executed successfully
+2026-12-24 09:40:59.000 +0000	END		Duration 00:00:59
