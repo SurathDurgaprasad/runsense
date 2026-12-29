@@ -3,13 +3,16 @@
 Off by default. Enabled with ``--llm-summary``; needs ANTHROPIC_API_KEY in the
 environment and the optional ``anthropic`` package (``pip install
 runsense[llm]``). Only the summary, cluster signatures, test ids and short
-messages are sent - never stack traces or attachments. Tests inject a fake
-client, so no network call is made in the suite.
+messages are sent - never stack traces or attachments - and the prompt is
+redacted first (bearer tokens, key=value secrets, JWTs, API-key-shaped strings,
+e-mail addresses). Tests inject a fake client, so no network call is made in the
+suite.
 """
 
 from __future__ import annotations
 
 import os
+import re
 from typing import Any, Protocol
 
 from .analysis import Analysis
@@ -23,6 +26,26 @@ class LLMUnavailable(RuntimeError):
 
 class Summarizer(Protocol):
     def summarize(self, analysis: Analysis) -> str | None: ...
+
+
+# Carried over from the cloud build. Signatures are already normalised (numbers, hex, uuids,
+# paths removed), but words such as tokens or addresses can survive that.
+_REDACT = [
+    (re.compile(r"(?i)(authorization:\s*bearer\s+)[^\s\"']+"), r"\1<redacted>"),
+    (re.compile(r"(?i)\b(api[_-]?key|token|secret|password|passwd|pwd|cookie|session)(\s*[=:]\s*)[^\s,;\"']+"),
+     r"\1\2<redacted>"),
+    (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+\b"), "<jwt>"),
+    (re.compile(r"\b(?:sk|pk|ghp|gho|xox[bp])[-_][A-Za-z0-9_-]{10,}\b"), "<key>"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "<email>"),
+]
+
+
+def redact(text: str | None) -> str:
+    """Mask secrets and e-mail addresses before text leaves the machine."""
+    text = text or ""
+    for pattern, repl in _REDACT:
+        text = pattern.sub(repl, text)
+    return text
 
 
 def build_prompt(analysis: Analysis, max_clusters: int = 8) -> str:
@@ -41,7 +64,7 @@ def build_prompt(analysis: Analysis, max_clusters: int = 8) -> str:
                      f"{'new' if c.is_new else 'known'}] {c.signature} :: tests {', '.join(c.test_ids[:5])}")
     if analysis.flaky:
         lines.append("Flaky tests: " + ", ".join(f"{f.test_id} ({f.score:.2f})" for f in analysis.flaky[:10]))
-    return "\n".join(lines)
+    return redact("\n".join(lines))
 
 
 class AnthropicSummarizer:

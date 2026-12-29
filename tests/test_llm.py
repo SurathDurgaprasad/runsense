@@ -68,3 +68,16 @@ def test_prompt_contains_no_stack_traces_or_secrets():
     prompt = build_prompt(a)
     assert "a::x" in prompt
     assert "ANTHROPIC_API_KEY" not in prompt
+
+
+def test_prompt_is_redacted_before_it_leaves_the_machine():
+    from runsense.llm import redact
+    msg = ("Authorization: Bearer abc.def.ghi failed for qa.lead@larkspur.example "
+           "token=s3cr3tvalue key ghp_ABCDEFGHIJKLMNOP1234")
+    a = analyze([make_run(1, {"a::x": "F"}, messages={"a::x": msg})])
+    prompt = build_prompt(a)
+    for secret in ("abc.def.ghi", "qa.lead@larkspur.example", "s3cr3tvalue", "ghp_ABCDEFGHIJKLMNOP1234"):
+        assert secret.lower() not in prompt.lower()
+    assert "<redacted>" in prompt and "<email>" in prompt
+    assert redact("eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl here") == "<jwt> here"
+    assert redact(None) == ""
