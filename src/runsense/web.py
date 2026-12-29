@@ -69,23 +69,44 @@ def client_key(forwarded_for: str, peer: str) -> str:
 
 FORM = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>runsense</title><style>
-body{margin:0;background:#EEF1F4;color:#1B2A3A;font:16px/1.5 system-ui,sans-serif}
-main{max-width:620px;margin:10vh auto;padding:0 20px}
-h1{font:600 34px "Bahnschrift","DIN Alternate","Arial Narrow",sans-serif;margin:0 0 8px}
-form{background:#fff;border:1px solid #D3DAE2;border-radius:8px;padding:22px;margin-top:20px}
-input[type=file]{display:block;margin:10px 0 18px}
-button{font:600 16px system-ui;background:#1B2A3A;color:#fff;border:0;border-radius:6px;padding:10px 18px;cursor:pointer}
-button:focus-visible{outline:3px solid #2B6CB0;outline-offset:2px}
-p.small{color:#5E7186;font-size:14px}.err{color:#8E1F26}
+:root{color-scheme:light dark;--bg:#E9EDEC;--panel:#FFFFFF;--well:#F3F6F5;--ink:#152027;--mute:#4C585F;--rule:#C6CFD2;
+--red:#B3132B;--blue:#1C56B0;--housing:#162026;
+--cond:"Barlow Semi Condensed","Bahnschrift SemiCondensed","Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+--sans:"Barlow","Segoe UI",system-ui,-apple-system,sans-serif}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#1B2226;--panel:#232C31;--well:#1D2529;--ink:#E8EEEC;--mute:#A8B3B8;
+--rule:#3A464D;--red:#FF7474;--blue:#82AEFF}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans)}
+main{max-width:660px;margin:0 auto;padding:7vh 20px 48px}
+.mark{display:flex;align-items:center;gap:9px;font:700 21px/1 var(--cond);margin-bottom:28px}
+h1{font:700 clamp(34px,7vw,52px)/1.0 var(--cond);letter-spacing:-.01em;margin:0 0 12px;max-width:14ch}
+p{margin:0 0 12px}
+form{background:var(--panel);border:1px solid var(--rule);border-top:10px solid #C8172F;border-radius:14px;padding:22px;margin-top:22px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input[type=file]{display:block;width:100%;min-height:128px;padding:22px 18px;margin:0 0 18px;border:2px dashed var(--rule);
+border-radius:10px;background:var(--well);color:var(--ink);font:16px var(--sans);cursor:pointer}
+input[type=file]:hover{border-color:var(--ink)}
+input[type=file]::file-selector-button{font:600 16px var(--sans);min-height:44px;padding:0 16px;margin-right:14px;
+border:2px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+button{font:600 17px var(--sans);min-height:48px;background:var(--ink);color:var(--panel);border:2px solid var(--ink);
+border-radius:6px;padding:0 22px;cursor:pointer}
+button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+p.small{color:var(--mute);font-size:15px;margin:14px 0 0}
+.err{color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-left:8px solid var(--red);
+border-radius:4px 10px 10px 4px;padding:12px 16px;margin:14px 0 0}
+ul.err{padding-left:36px}
+ul.err li{overflow-wrap:anywhere}
 </style></head><body><main>
+<div class="mark"><svg width="18" height="28" viewBox="0 0 22 34" aria-hidden="true"><rect width="22" height="34" rx="6" fill="#162026"/><rect x="6" y="5" width="10" height="7" fill="#FF4B4B"/><circle cx="11" cy="17.5" r="4.2" fill="#5FA0FF"/><path d="M11 23 16 30H6z" fill="#FFC23D"/></svg>runsense</div>
 <h1>Find out why the build is red</h1>
 <p>Upload result files from one or more runs. runsense groups the failures by cause, flags flaky tests and suggests next steps.</p>
-{msg}
+<div role="status">{msg}</div>
 <form method="post" enctype="multipart/form-data">
-<label for="f"><b>Result files</b></label>
-<input id="f" type="file" name="files" multiple accept=".xml,.json,.csv,.txt" required>
-<button type="submit">Analyse runs</button>
-<p class="small">JUnit XML, Playwright JSON, pytest-json-report, Eggplant RunHistory.csv or LogFile.txt. Up to 30 files, {mb} MB in total. Each file is one run; files from the same CI run (same run id) are joined.</p>
+<label for="f">Result files</label>
+<input id="f" type="file" name="files" multiple accept=".xml,.json,.csv,.txt" required aria-describedby="f-help">
+<button type="submit">Group the failures</button>
+<p class="small" id="f-help">Choose files or drop them on the box. JUnit XML, Playwright JSON, pytest-json-report, Eggplant RunHistory.csv or LogFile.txt. Up to 30 files, {mb} MB in total. Each file is one run; files from the same CI run (same run id) are joined.</p>
 <p class="small">Files are analysed and deleted straight away. Nothing is stored. Remove secrets or customer data from logs before you upload.</p>
 </form></main></body></html>""".replace("{mb}", str(MAX_UPLOAD // (1024 * 1024)))
 
@@ -133,9 +154,8 @@ def analyse_uploads(files: list[tuple[str, bytes]], title: str = "Uploaded runs"
     report = render_html(analyze(runs), title=title)
     if warnings:
         items = "".join(f"<li>{html.escape(w)}</li>" for w in warnings)
-        note = (f'<div style="max-width:1040px;margin:16px auto 0;padding:10px 20px;background:#FFF4D6;'
-                f'font:14px system-ui,sans-serif">Skipped {len(warnings)} file(s):<ul style="margin:4px 0">'
-                f'{items}</ul></div>')
+        note = (f'<div class="skipped" role="status">Skipped {len(warnings)} file(s) that could not be read:'
+                f'<ul>{items}</ul></div>')
         report = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + note, report, count=1)
     return report, warnings
 

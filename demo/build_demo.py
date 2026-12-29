@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent / "examples"
 sys.path.insert(0, str(HERE.parent / "src"))
+from runsense.report.html import SIGNALS, signal_of  # noqa: E402
 from runsense.report.markdown import CATEGORY_LABELS as LABELS  # noqa: E402
 
 
@@ -24,31 +25,61 @@ def e(value) -> str:
     return html.escape(str(value), quote=True)
 
 
+TRACKS = SIGNALS  # (key, word, what to do), the same signals as the HTML report
+
+
+def track_of(c: dict) -> str:
+    return signal_of(c["category"], c["is_new"], c["flaky_members"], c["test_ids"])
+
+
+def subject(c: dict, limit: int = 70) -> str:
+    first = (c["sample_message"] or c["signature"]).splitlines()[0]
+    return first if len(first) <= limit else first[:limit - 1] + "…"
+
+
 def board_rows(d: dict, limit: int = 5) -> str:
-    rows = []
-    for c in d["clusters"][:limit]:
-        if c["is_new"]:
-            st, status, cls = "new", "New", "hot"
-        elif c["flaky_members"] and set(c["flaky_members"]) >= set(c["test_ids"]):
-            st, status, cls = "flaky", "Flaky", "flk"
-        else:
-            st, status, cls = "old", "Known", ""
-        first = (c["sample_message"] or c["signature"]).splitlines()[0]
-        subject = first if len(first) <= 70 else first[:69] + "…"
-        rows.append(f'      <div class="row {cls}"><span class="n">{c["occurrences"]}</span>\n'
-                    f'        <span class="what"><code>{e(subject)}</code><span class="kind">'
-                    f'{e(LABELS.get(c["category"], c["category"]))}</span></span>\n'
-                    f'        <span class="st {st}">{status}</span></div>')
-    return "\n".join(rows)
-
-
-def strip(d: dict) -> str:
+    """One track per signal: a well the latest run's dots sort into, and the top causes (by impact) on it."""
+    top = {c["id"] for c in d["clusters"][:limit]}
     out = []
-    for t in d["trends"]:
-        bad = t["counts"]["failed"] + t["counts"]["error"]
-        cells = "".join('<i class="f"></i>' for _ in range(min(bad, 8))) or "<i></i>"
-        out.append(f'<div title="{e(t["run_id"])}: {bad} failing">{cells}<span>{e(t["run_id"])}</span></div>')
-    return "".join(out)
+    for t, word, verdict in TRACKS:
+        cs = [c for c in d["clusters"] if track_of(c) == t]
+        if not cs:
+            continue
+        n = sum(c["occurrences"] for c in cs)
+        rows = []
+        for c in cs:
+            if c["id"] not in top:
+                continue
+            badge = '<span class="badge">New</span>' if c["is_new"] else ""
+            rows.append(f'<li class="row t-{t}"><a href="report.html#cluster-{e(c["id"])}"><code>{e(subject(c))}</code>'
+                        f'<span class="n" aria-label="{c["occurrences"]} failing">{c["occurrences"]}</span>'
+                        f'<span class="act">{e(LABELS.get(c["category"], c["category"]))}, likely owner: '
+                        f'{e(c["suspected_owner"])}{badge}</span></a></li>')
+        rest = len(cs) - len(rows)
+        more = (f'<p class="more">{rest} {"more cause" if rest == 1 else "more causes"} in the sample report</p>'
+                if rest else "")
+        ul = f'<ul class="causes">{"".join(rows)}</ul>' if rows else ""
+        out.append(f'      <section class="track t-{t}" aria-labelledby="tr-{t}"><div class="th"><span class="head" '
+                   f'aria-hidden="true"><i></i></span><h3 id="tr-{t}">{word} {n}<span>{verdict}</span></h3></div>'
+                   f'<div><div class="well t-{t}" id="w-{t}"></div>{ul}{more}</div></section>')
+    return "\n".join(out)
+
+
+def nights(d: dict) -> tuple[str, str]:
+    """Columns of failing-test marks per run, oldest first. The latest run's marks are the dots that sort."""
+    latest = d["trends"][-1]["run_id"]
+    dots = [track_of(c) for t, _, _ in TRACKS for c in d["clusters"] if track_of(c) == t for _ in range(c["occurrences"])]
+    cols, labels = [], []
+    for r in d["trends"]:
+        bad = r["counts"]["failed"] + r["counts"]["error"]
+        if r["run_id"] == latest:
+            cells = "".join(f'<span class="cell"><i class="dot" data-t="{t}"></i></span>' for t in dots)
+            cells += '<span class="cell"></span>' * max(bad - len(dots), 0)
+        else:
+            cells = '<span class="cell past"></span>' * bad
+        cols.append(f'<div class="night"><div class="cells">{cells}</div></div>')
+        labels.append(f'<span{" class=\"last\"" if r["run_id"] == latest else ""}><b>{bad}</b>{e(r["run_id"])}</span>')
+    return "".join(cols), "".join(labels)
 
 
 def build(dst: Path = HERE / "site") -> Path:
@@ -59,13 +90,26 @@ def build(dst: Path = HERE / "site") -> Path:
     gate = d.get("gate") or {}
     verdict = gate.get("reason") or f"{s['new_failures']} new failure(s), {s['known_failures']} known."
     page = (HERE / "landing.html").read_text(encoding="utf-8")
+    cols, labels = nights(d)
+    bad = latest["counts"]["failed"] + latest["counts"]["error"]
+    per_track = [(word.lower(), sum(1 for c in d["clusters"] if track_of(c) == t)) for t, word, _ in TRACKS]
     values = {
         "__SAMPLE_LINE__": e(f"This demo uses synthetic results from Larkspur, a fictional shop: "
                              f"{s['runs_analyzed']} CI runs, {s['tests']} tests, {len(s['formats'])} result formats."),
-        "__BOARD_HEADING__": e(f"{latest['run_id']} · {latest['pass_rate'] * 100:.0f}% passed"),
+        "__BOARD_HEADING__": e(f"Sample: {latest['run_id']}, {latest['pass_rate'] * 100:.0f}% passed"),
         "__VERDICT__": e(verdict),
         "__BOARD_ROWS__": board_rows(d),
-        "__STRIP__": strip(d),
+        "__NIGHTS__": cols,
+        "__NIGHT_LABELS__": labels,
+        "__NIGHTS_LABEL__": e("Failing tests per run, oldest first: "
+                              + ", ".join(f"{r['run_id']} {r['counts']['failed'] + r['counts']['error']}"
+                                          for r in d["trends"])),
+        "__NIGHT_TEXT__": e(f"Showing failing tests per run, all red, the way CI shows them. "
+                            f"{latest['run_id']} has {bad} failing."),
+        "__CAUSE_TEXT__": e(f"Sorted the {bad} failing tests of {latest['run_id']} into {len(d['clusters'])} causes: "
+                            + ", ".join(f"{n} {w}" for w, n in per_track if n) + "."),
+        "__BOARD_NOTE__": e(f"Numbers are failing tests in {latest['run_id']}. A New tag marks a cause the gate "
+                            f"counts as new, on any track."),
         "__PR_COMMENT__": e(md.strip()),
     }
     for key, value in values.items():
