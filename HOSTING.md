@@ -33,8 +33,10 @@ docker build -t runsense .
 docker run -p 8765:8765 -e RUNSENSE_RATE_LIMIT=20 runsense
 ```
 
-Put it behind a reverse proxy with TLS. The handler takes the client address from the first
-`X-Forwarded-For` hop, so only expose it through a proxy you control.
+Put it behind one reverse proxy with TLS. For the rate limit the handler uses the last
+`X-Forwarded-For` hop (the address that proxy saw), so with two proxies in a row (for example
+Cloudflare in front of Render) every visitor would share the outer proxy's key; check this
+before adding a second proxy.
 
 ## Landing page
 

@@ -74,6 +74,14 @@ def test_rate_limiter_blocks_after_limit_and_resets_after_window():
     assert rl.allow("1.2.3.4", now=61)
 
 
+def test_client_key_uses_the_hop_the_proxy_added():
+    from runsense.web import client_key
+    assert client_key("", "10.0.0.5") == "10.0.0.5"
+    assert client_key("203.0.113.7", "10.0.0.5") == "203.0.113.7"
+    # a client that sends its own header cannot pick its key
+    assert client_key("1.1.1.1, 203.0.113.7", "10.0.0.5") == "203.0.113.7"
+
+
 def test_form_tells_people_files_are_not_kept():
     assert "Nothing is stored" in FORM and "{msg}" in FORM and "{mb}" not in FORM
 

@@ -59,6 +59,14 @@ class RateLimiter:
 
 LIMITER = RateLimiter(RATE_LIMIT)
 
+
+def client_key(forwarded_for: str, peer: str) -> str:
+    """Who to rate-limit. Behind one proxy (Render, Fly, Cloud Run) the last X-Forwarded-For
+    hop is the address that proxy saw. Earlier hops come from the client and can be made up,
+    so using the first one would let anyone dodge the limit with a fake header."""
+    hops = [h.strip() for h in forwarded_for.split(",") if h.strip()]
+    return hops[-1] if hops else peer
+
 FORM = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>runsense</title><style>
 body{margin:0;background:#EEF1F4;color:#1B2A3A;font:16px/1.5 system-ui,sans-serif}
@@ -147,9 +155,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _client(self) -> str:
-        # Behind a proxy (Render, Fly, Cloud Run) the first X-Forwarded-For hop is the client.
-        fwd = self.headers.get("X-Forwarded-For", "")
-        return fwd.split(",")[0].strip() if fwd else self.client_address[0]
+        return client_key(self.headers.get("X-Forwarded-For", ""), self.client_address[0])
 
     def _form(self, code: int, msg: str = ""):
         self._send(code, FORM.replace("{msg}", msg))
