@@ -36,14 +36,14 @@ python demo/build_demo.py      # then rebuild the landing page
 Platform: Linux, Python 3.13, pytest 9.1.1, mcp 2.3.0 (preinstalled; pytest-asyncio not installed and no longer needed). Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
 
 ```
-122 passed
+123 passed
 ```
 
-**122 passed, 0 failed, 0 skipped.** New since 2026-12-27: `test_web.py` (10), `test_hosting.py` (3), one each in `test_loader.py` (paths kept as given), `test_llm.py` (redaction); `test_mcp_server.py` also calls `explain_failure`.
+**123 passed, 0 failed, 0 skipped.** New since 2026-12-27: `test_web.py` (11), `test_hosting.py` (3), one each in `test_loader.py` (paths kept as given), `test_llm.py` (redaction); `test_mcp_server.py` also calls `explain_failure`.
 
 | File | Tests | Covers |
 |---|---|---|
-| tests/test_web.py | 10 | Multipart file names made safe; each uploaded file is one run, unreadable files listed on the report; files sharing a run id joined like the CLI; files without a run id keep upload order; nothing readable gives no report; rate limiter window; form text; `serve` reads `PORT`; real localhost round trip (`/healthz`, form with CSP, upload → report, unreadable upload → 422, rate limit → 429); non-multipart POST → 400 |
+| tests/test_web.py | 11 | Multipart file names made safe; rate-limit key taken from the proxy-added X-Forwarded-For hop; each uploaded file is one run, unreadable files listed on the report; files sharing a run id joined like the CLI; files without a run id keep upload order; nothing readable gives no report; rate limiter window; form text; `serve` reads `PORT`; real localhost round trip (`/healthz`, form with CSP, upload → report, unreadable upload → 422, rate limit → 429); non-multipart POST → 400 |
 | tests/test_hosting.py | 3 | Dockerfile command parses as `runsense serve --host 0.0.0.0`; render.yaml health check and settings exist in `web.py`; the landing page builds from `examples/` with no placeholders left |
 
 ## Earlier run (2026-12-27, laptop build)
