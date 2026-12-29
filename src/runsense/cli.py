@@ -1,6 +1,7 @@
 """Command-line interface.
 
 Exit codes: 0 success / gate passed, 1 gate failed, 2 usage or parse error.
+``runsense serve`` runs the upload UI until stopped.
 """
 
 from __future__ import annotations
@@ -93,6 +94,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--db", default=os.environ.get("RUNSENSE_DB"), help="history store used for the quarantine list")
     p.add_argument("--with-quarantine", action="store_true",
                    help="also store the current quarantine list in the baseline")
+
+    p = sub.add_parser("serve", help="upload UI: drop result files in a browser, get the HTML report")
+    p.add_argument("--host", default="127.0.0.1", help="interface to listen on (default 127.0.0.1)")
+    p.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8765),
+                   help="port (default env PORT, else 8765)")
     return parser
 
 
@@ -211,8 +217,15 @@ def cmd_baseline(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    from . import web  # stdlib only; imported here so other commands don't load it
+
+    web.serve(args.host, args.port)
+    return 0
+
+
 COMMANDS = {"analyze": cmd_analyze, "gate": cmd_gate, "ingest": cmd_ingest, "flaky": cmd_flaky,
-            "baseline": cmd_baseline}
+            "baseline": cmd_baseline, "serve": cmd_serve}
 
 
 def main(argv: list[str] | None = None) -> int:

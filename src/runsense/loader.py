@@ -5,6 +5,7 @@ from __future__ import annotations
 import glob
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterable
 
 from .model import Run
 from .parsers import ParseError, parse_file
@@ -67,24 +68,35 @@ def load_runs(
     Files without a run id (and no ``run_id`` override) are treated as one
     run for this invocation, e.g. sharded JUnit files from a single CI job.
     """
+    parsed = (run for path in expand_paths(patterns) for run in parse_file(path))
+    return merge_runs(parsed, run_id=run_id, commit=commit, branch=branch, config=config)
+
+
+def merge_runs(
+    parsed: Iterable[Run],
+    run_id: str | None = None,
+    commit: str | None = None,
+    branch: str | None = None,
+    config: str | None = None,
+) -> list[Run]:
+    """Merge parsed runs that share a run id; oldest first. Used by the CLI and the upload UI."""
     local_id = "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     merged: dict[str, Run] = {}
-    for path in expand_paths(patterns):
-        for run in parse_file(path):
-            rid = run_id or run.run_id or local_id
-            target = merged.get(rid)
-            if target is None:
-                target = merged[rid] = Run(run_id=rid, timestamp=run.timestamp, commit=run.commit,
-                                           branch=run.branch, config=run.config, source=run.source)
-            else:
-                target.timestamp = _earliest(target.timestamp, run.timestamp)
-                target.commit = target.commit or run.commit
-                target.branch = target.branch or run.branch
-                target.config = target.config or run.config
-            for r in run.results:
-                r.run_id = rid
-                r.timestamp = r.timestamp or run.timestamp
-            target.results.extend(run.results)
+    for run in parsed:
+        rid = run_id or run.run_id or local_id
+        target = merged.get(rid)
+        if target is None:
+            target = merged[rid] = Run(run_id=rid, timestamp=run.timestamp, commit=run.commit,
+                                       branch=run.branch, config=run.config, source=run.source)
+        else:
+            target.timestamp = _earliest(target.timestamp, run.timestamp)
+            target.commit = target.commit or run.commit
+            target.branch = target.branch or run.branch
+            target.config = target.config or run.config
+        for r in run.results:
+            r.run_id = rid
+            r.timestamp = r.timestamp or run.timestamp
+        target.results.extend(run.results)
     for run in merged.values():
         if commit:
             run.commit = commit
