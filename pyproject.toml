@@ -22,7 +22,7 @@ runsense-mcp = "runsense.mcp_server:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-runsense = ["report/*.css", "report/*.js"]
+runsense = ["report/*.css", "report/*.js", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
