@@ -49,3 +49,15 @@ def test_globs_skip_non_result_files(tmp_path, parsers_dir):
     (tmp_path / "screenshot.png").write_bytes(b"\x89PNG")
     files = expand_paths([str(tmp_path / "*")])
     assert [f.name for f in files] == ["a.xml"]
+
+
+def test_paths_are_kept_as_given_not_resolved(monkeypatch):
+    # reports show these paths; an absolute path would expose the local folder layout
+    from conftest import ROOT
+    from runsense.loader import load_runs
+    monkeypatch.chdir(ROOT)
+    runs = load_runs(["fixtures/runs/ci-1045", "fixtures/runs/eggplant"])
+    sources = {r.source for r in runs}
+    files = {t.file for r in runs for t in r.results if t.source_format == "eggplant"}
+    assert sources and all(not s.startswith(("/", str(ROOT))) and ":\\\\" not in s for s in sources)
+    assert files and all(f.startswith("fixtures") for f in files)

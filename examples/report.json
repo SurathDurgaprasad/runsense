@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T11:10:41+00:00",
+  "generated_at": "2026-12-29T05:25:12+00:00",
   "summary": {
     "tests": 27,
     "passed": 10,
@@ -36,7 +36,7 @@
       "commit": "a1c9e02",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1041\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1041/api/pytest-junit.xml",
       "counts": {
         "passed": 21,
         "failed": 2,
@@ -52,7 +52,7 @@
       "commit": "a1c9e02",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1042\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1042/api/pytest-junit.xml",
       "counts": {
         "passed": 18,
         "failed": 4,
@@ -68,7 +68,7 @@
       "commit": "b7d3f41",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1043\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1043/api/pytest-junit.xml",
       "counts": {
         "passed": 16,
         "failed": 3,
@@ -84,7 +84,7 @@
       "commit": "c2e8a90",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1044\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1044/api/pytest-junit.xml",
       "counts": {
         "passed": 19,
         "failed": 3,
@@ -100,7 +100,7 @@
       "commit": "d4f6b13",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1045\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1045/api/pytest-junit.xml",
       "counts": {
         "passed": 18,
         "failed": 5,
@@ -116,7 +116,7 @@
       "commit": "e9a0c57",
       "branch": "main",
       "config": "py3.12-linux",
-      "source": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\ci-1046\\api\\pytest-junit.xml",
+      "source": "fixtures/runs/ci-1046/api/pytest-junit.xml",
       "counts": {
         "passed": 10,
         "failed": 12,
@@ -329,7 +329,7 @@
           "test_id": "LarkspurKiosk/PrintReceipt",
           "name": "PrintReceipt",
           "suite": "LarkspurKiosk",
-          "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+          "file": "fixtures/runs/eggplant/LarkspurKiosk.suite/Results/PrintReceipt/20261226_094000/LogFile.txt",
           "status": "failed",
           "is_new": true,
           "is_flaky": false,
@@ -561,7 +561,7 @@
       "test_id": "LarkspurKiosk/PrintReceipt",
       "name": "PrintReceipt",
       "suite": "LarkspurKiosk",
-      "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+      "file": "fixtures/runs/eggplant/LarkspurKiosk.suite/Results/PrintReceipt/20261226_094000/LogFile.txt",
       "status": "failed",
       "category": "element_not_found",
       "signature": "image not found: receiptprintedtoast (searched for <n> seconds)",
@@ -1011,7 +1011,7 @@
         "test_id": "LarkspurKiosk/PrintReceipt",
         "name": "PrintReceipt",
         "suite": "LarkspurKiosk",
-        "file": "C:\\Users\\durgaprasad.surath\\Downloads\\SURATH Projects\\runsense\\fixtures\\runs\\eggplant\\LarkspurKiosk.suite\\Results\\PrintReceipt\\20261226_094000\\LogFile.txt",
+        "file": "fixtures/runs/eggplant/LarkspurKiosk.suite/Results/PrintReceipt/20261226_094000/LogFile.txt",
         "status": "failed",
         "category": "element_not_found",
         "signature": "image not found: receiptprintedtoast (searched for <n> seconds)",

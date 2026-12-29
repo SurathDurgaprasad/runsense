@@ -38,13 +38,17 @@ def expand_paths(patterns: list[str]) -> list[Path]:
             if not matches:
                 raise ParseError(f"no result files match {pattern!r}")
         found.extend(matches)
-    unique = list(dict.fromkeys(m.resolve() for m in found))
-    csv_dirs = {m.parent for m in unique if m.name.lower() == "runhistory.csv"}
+    # de-duplicate on the resolved path, but keep the path as given: reports show it, and an
+    # absolute path would leak the local folder layout (user name included) into PR comments
+    unique: dict[Path, Path] = {}
+    for m in found:
+        unique.setdefault(m.resolve(), m)
+    csv_dirs = {r.parent for r in unique if r.name.lower() == "runhistory.csv"}
     result = []
-    for m in unique:
-        if m.name.lower() == "logfile.txt" and any(d in m.parents for d in csv_dirs):
+    for resolved, given in unique.items():
+        if resolved.name.lower() == "logfile.txt" and any(d in resolved.parents for d in csv_dirs):
             continue
-        result.append(m)
+        result.append(given)
     if not result:
         raise ParseError(f"no result files found in {patterns!r}")
     return result
