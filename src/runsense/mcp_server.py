@@ -16,12 +16,16 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from .analysis import Analysis, analyze
 from .baseline import Baseline, BaselineError
+from .categorize import categorize, next_steps, suspected_owner
 from .flaky import DEFAULT_FLIP_THRESHOLD, DEFAULT_QUARANTINE_SCORE, compute_flakiness, quarantine_list
 from .gate import evaluate_gate
 from .history import HistoryStore
 from .loader import load_runs
 from .parsers import ParseError
+from .model import Status, TestResult
 from .report import render_markdown as _render_markdown
+from .report.markdown import CATEGORY_LABELS
+from .signature import signature_for
 
 app = MCPServer(
     "runsense",
@@ -133,6 +137,19 @@ def render_markdown(paths: list[str], baseline: str | None = None, db: str | Non
         gate = (evaluate_gate(a, max_new_failures=max_new_failures, ignore_flaky=ignore_flaky)
                 if max_new_failures is not None else None)
         return {"markdown": _render_markdown(a, gate=gate)}
+
+
+@app.tool()
+def explain_failure(message: str, stack_trace: str | None = None) -> dict:
+    """Classify one failure message (and optional stack trace): signature, category, likely owner, next steps."""
+    with _expected_errors():
+        if not (message or "").strip() and not (stack_trace or "").strip():
+            raise ValueError("give a failure message or a stack trace")
+        r = TestResult(suite="", test_id="", name="", status=Status.FAILED, message=message, stack_trace=stack_trace)
+        cat = categorize(r)
+        return {"signature": signature_for(message, stack_trace), "category": cat.value,
+                "label": CATEGORY_LABELS.get(cat.value, cat.value),
+                "suspected_owner": suspected_owner(cat, r), "next_steps": next_steps(cat)}
 
 
 def main() -> None:

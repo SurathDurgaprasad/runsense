@@ -37,7 +37,13 @@ def test_tools_through_a_real_stdio_session():
 async def _tools_through_a_real_stdio_session():
     async with Client(_params()) as client:
         tools = {t.name for t in (await client.list_tools()).tools}
-        assert {"analyze_results", "list_clusters", "get_flaky_tests", "gate_check", "render_markdown"} <= tools
+        assert {"analyze_results", "list_clusters", "get_flaky_tests", "gate_check", "render_markdown",
+                "explain_failure"} <= tools
+
+        data = _payload(await client.call_tool("explain_failure", {
+            "message": "TimeoutError: locator.click: Timeout 30000ms exceeded. waiting for getByTestId('pay')"}))
+        assert data["category"] == "element_not_found" and data["next_steps"]
+        assert "<n>" in data["signature"]
 
         data = _payload(await client.call_tool("analyze_results", {"paths": [str(RUNS)]}))
         assert data["summary"]["runs_analyzed"] == 6
@@ -72,5 +78,7 @@ async def _bad_input_returns_readable_tool_errors():
         assert "no result files" in result.content[0].text
         result = await client.call_tool("gate_check", {"paths": [LATEST], "max_new_failures": -1})
         assert result.is_error and "0 or more" in result.content[0].text
+        result = await client.call_tool("explain_failure", {"message": "  "})
+        assert result.is_error and "failure message" in result.content[0].text
         result = await client.call_tool("get_flaky_tests", {})
         assert result.is_error and "paths" in result.content[0].text
