@@ -1,0 +1,19 @@
+# Render Blueprint: the RunSense upload page and API (runsense serve) on Render's free plan.
+# Free web services need no payment card. They sleep after 15 minutes without traffic, take about a
+# minute to wake, and keep no files between restarts (RunSense stores nothing anyway).
+# No secrets here: visitors send their own Claude key with each AI request.
+services:
+  - type: web
+    name: runsense
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Never use a server-side Claude key on the public demo; every summary would be billed to you.
+      - key: USE_SERVER_KEY
+        value: "0"
+      # Analyses per client per hour (in memory, so it resets when the service sleeps or restarts).
+      - key: RUNSENSE_RATE_LIMIT
+        value: "20"
