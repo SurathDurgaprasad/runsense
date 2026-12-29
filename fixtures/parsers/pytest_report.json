@@ -1,0 +1,92 @@
+{
+  "created": 1797762011.51,
+  "duration": 6.2,
+  "exitcode": 1,
+  "root": "/home/runner/work/larkspur-search/larkspur-search",
+  "environment": {
+    "Python": "3.12.7",
+    "Platform": "Linux-6.5.0-x86_64-with-glibc2.35",
+    "runsense.run_id": "ci-2001",
+    "runsense.commit": "4be1f0c",
+    "runsense.config": "py3.12-linux"
+  },
+  "summary": {"passed": 2, "failed": 1, "error": 1, "skipped": 1, "xfailed": 1, "rerun": 1, "total": 6, "collected": 6},
+  "tests": [
+    {
+      "nodeid": "tests/test_ranking.py::test_exact_match_ranks_first",
+      "lineno": 12,
+      "outcome": "passed",
+      "keywords": ["test_exact_match_ranks_first", "test_ranking.py"],
+      "setup": {"duration": 0.001, "outcome": "passed"},
+      "call": {"duration": 0.152, "outcome": "passed"},
+      "teardown": {"duration": 0.0005, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_ranking.py::test_typo_tolerance[mugg]",
+      "lineno": 30,
+      "outcome": "failed",
+      "keywords": ["test_typo_tolerance[mugg]"],
+      "setup": {"duration": 0.001, "outcome": "passed"},
+      "call": {
+        "duration": 0.231,
+        "outcome": "failed",
+        "crash": {"path": "/home/runner/work/larkspur-search/larkspur-search/tests/test_ranking.py", "lineno": 36, "message": "AssertionError: assert 'tee-404' == 'mug-001'"},
+        "traceback": [{"path": "tests/test_ranking.py", "lineno": 36, "message": "AssertionError"}],
+        "longrepr": "query = 'mugg'\n\n    def test_typo_tolerance(query):\n>       assert search(query)[0].sku == 'mug-001'\nE       AssertionError: assert 'tee-404' == 'mug-001'\n\ntests/test_ranking.py:36: AssertionError"
+      },
+      "teardown": {"duration": 0.0004, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_indexer.py::TestIndexer::test_reindex_catalog",
+      "lineno": 8,
+      "outcome": "error",
+      "keywords": ["test_reindex_catalog", "TestIndexer"],
+      "setup": {
+        "duration": 5.002,
+        "outcome": "failed",
+        "crash": {"path": "/home/runner/work/larkspur-search/larkspur-search/tests/conftest.py", "lineno": 22, "message": "TimeoutError: opensearch did not become healthy within 5s"},
+        "longrepr": "@pytest.fixture(scope='session')\ndef opensearch():\n>       wait_healthy(URL, timeout=5)\nE       TimeoutError: opensearch did not become healthy within 5s\n\ntests/conftest.py:22: TimeoutError"
+      },
+      "teardown": {"duration": 0.0002, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_indexer.py::TestIndexer::test_partial_update",
+      "lineno": 20,
+      "outcome": "skipped",
+      "keywords": ["test_partial_update"],
+      "setup": {"duration": 0.0003, "outcome": "skipped", "longrepr": "('tests/test_indexer.py', 20, 'Skipped: requires opensearch 2.x')"},
+      "teardown": {"duration": 0.0001, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_autocomplete_latency",
+      "lineno": 4,
+      "outcome": "rerun",
+      "keywords": ["test_autocomplete_latency", "flaky"],
+      "setup": {"duration": 0.0003, "outcome": "passed"},
+      "call": {
+        "duration": 1.2, "outcome": "failed",
+        "crash": {"path": "tests/test_suggest.py", "lineno": 9, "message": "AssertionError: autocomplete took 812ms (> 500ms budget)"},
+        "longrepr": "tests/test_suggest.py:9: AssertionError: autocomplete took 812ms (> 500ms budget)"
+      },
+      "teardown": {"duration": 0.0001, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_autocomplete_latency",
+      "lineno": 4,
+      "outcome": "passed",
+      "keywords": ["test_autocomplete_latency", "flaky"],
+      "setup": {"duration": 0.0003, "outcome": "passed"},
+      "call": {"duration": 0.31, "outcome": "passed"},
+      "teardown": {"duration": 0.0001, "outcome": "passed"}
+    },
+    {
+      "nodeid": "tests/test_suggest.py::test_handles_emoji",
+      "lineno": 15,
+      "outcome": "xfailed",
+      "keywords": ["test_handles_emoji"],
+      "setup": {"duration": 0.0003, "outcome": "passed"},
+      "call": {"duration": 0.01, "outcome": "skipped", "longrepr": "known tokenizer limitation"},
+      "teardown": {"duration": 0.0001, "outcome": "passed"}
+    }
+  ]
+}

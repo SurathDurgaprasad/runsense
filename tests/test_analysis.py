@@ -1,104 +1,99 @@
-from runsense.analysis import analyse
-from runsense.model import Status
-from tests.helpers import r, history
+from helpers import make_run
+
+from runsense.analysis import analyze
+from runsense.baseline import Baseline
+
+NET = "requests.exceptions.ConnectionError: HTTPConnectionPool(host='10.0.0.{n}', port=8080): Connection refused"
 
 
-def test_same_error_across_tests_forms_one_cluster():
-    res = [
-        r("a::t1", "F", "r1", "TimeoutError: waited 30000ms for '#pay'"),
-        r("a::t2", "F", "r1", "TimeoutError: waited 15000ms for '#pay'"),
-        r("a::t3", "F", "r1", "AssertionError: assert 1 == 2"),
-        r("a::t4", "P", "r1"),
-    ]
-    a = analyse(res)
-    sizes = sorted(len(c.tests) for c in a.clusters)
-    assert sizes == [1, 2]
-    assert a.clusters[0].tests == {"a::t1", "a::t2"}  # biggest first
+def _current():
+    msgs = {
+        "api::a": NET.format(n=1),
+        "api::b": NET.format(n=2),
+        "api::c": NET.format(n=3),
+        "ui::login": "AssertionError: assert 'Welcome' == 'Welcom'",
+    }
+    return make_run(5, {"api::a": "F", "api::b": "F", "api::c": "E", "ui::login": "F", "ui::ok": "P",
+                        "ui::skip": "S", "ui::retry": "K"}, messages=msgs)
 
 
-def test_alternating_history_is_flaky_but_single_late_break_is_regression():
-    res = history("x::flaky", "PFPPF") + history("x::broke", "PPPPF") + history("x::fine", "PPPPP")
-    a = analyse(res, run_order=["r1", "r2", "r3", "r4", "r5"])
-    flaky_ids = {f.test_id for f in a.flaky}
-    assert flaky_ids == {"x::flaky"}
-    assert {n.test_id for n in a.new_failures} == {"x::broke"}
+def test_clusters_group_by_normalised_signature_and_rank_by_impact():
+    result = analyze([_current()])
+    assert len(result.clusters) == 2
+    top = result.clusters[0]
+    assert top.category == "network"
+    assert sorted(top.test_ids) == ["api::a", "api::b", "api::c"]
+    assert top.occurrences == 3
+    assert top.suspected_owner == "infra"
+    assert top.next_steps
+    assert top.impact > result.clusters[1].impact
+    assert result.clusters[1].category == "assertion"
+    assert result.clusters[1].suspected_owner == "product"
 
 
-def test_pass_on_retry_counts_as_flaky_even_in_one_run():
-    t = r("y::retry", "P", "r1")
-    t.retries_failed = 1
-    a = analyse([t])
-    assert [f.test_id for f in a.flaky] == ["y::retry"]
-    assert a.flaky[0].retry_passes == 1
+def test_summary_counts_and_pass_rate():
+    s = analyze([_current()]).summary
+    assert s["tests"] == 7
+    assert s["failed"] == 3 and s["error"] == 1 and s["skipped"] == 1 and s["flaky"] == 1 and s["passed"] == 1
+    assert s["pass_rate"] == round(2 / 6, 4)
+    assert s["clusters"] == 2
 
 
-def test_failing_every_run_is_persistent():
-    a = analyse(history("z::always", "FFF"), run_order=["r1", "r2", "r3"])
-    assert [p.test_id for p in a.persistent] == ["z::always"]
-    assert a.flaky == []
+def test_without_history_or_baseline_all_failures_are_new():
+    result = analyze([_current()])
+    assert {f["test_id"] for f in result.new_failures} == {"api::a", "api::b", "api::c", "ui::login"}
+    assert result.known_failures == []
 
 
-def test_run_totals_and_latest_pass_rate():
-    res = history("a", "PF") + history("b", "PP")
-    a = analyse(res, run_order=["r1", "r2"])
-    assert a.run_totals["r2"][Status.FAILED] == 1
-    assert a.latest_pass_rate == 50.0
+def test_history_marks_previously_failing_tests_as_known():
+    prev = make_run(1, {"ui::login": "F", "api::a": "P"},
+                    messages={"ui::login": "AssertionError: assert 'Welcome' == 'Welcom'"})
+    result = analyze([_current()], history=[prev])
+    assert "ui::login" in {f["test_id"] for f in result.known_failures}
+    assert "ui::login" not in {f["test_id"] for f in result.new_failures}
+    login_cluster = next(c for c in result.clusters if "ui::login" in c.test_ids)
+    assert not login_cluster.is_new
+    assert login_cluster.runs_affected == 2
 
 
-def test_cluster_marked_new_when_only_seen_in_latest_run():
-    res = [r("a", "F", "r1", "AssertionError: old"), r("a", "F", "r2", "AssertionError: old"),
-           r("b", "P", "r1"), r("b", "F", "r2", "KeyError: 'price'")]
-    a = analyse(res, run_order=["r1", "r2"])
-    new = [c for c in a.clusters if c.is_new]
-    assert len(new) == 1 and new[0].tests == {"b"}
+def test_baseline_marks_known_failures_by_signature():
+    base = Baseline([{"test_id": "other::x", "signature": analyze([_current()]).clusters[0].signature}])
+    result = analyze([_current()], baseline=base)
+    assert {f["test_id"] for f in result.new_failures} == {"ui::login"}
 
 
-def test_skipped_tests_are_ignored_for_flakiness():
-    a = analyse(history("s", "PSP"), run_order=["r1", "r2", "r3"])
-    assert a.flaky == [] and a.new_failures == []
+def test_latest_result_per_test_is_current_across_input_runs():
+    old = make_run(1, {"t::fixed": "F", "t::broke": "P"})
+    new = make_run(2, {"t::fixed": "P", "t::broke": "F"})
+    result = analyze([old, new])
+    assert {f["test_id"] for f in result.new_failures} == {"t::broke"}
+    assert result.summary["runs_analyzed"] == 2
 
 
-def test_environment_outage_in_one_run_is_an_incident_not_flakiness():
-    res = []
-    for i in range(6):
-        pattern = "PPFPP"
-        for j, s in enumerate(pattern):
-            res.append(r(f"api::t{i}", s, f"r{j + 1}",
-                         "ConnectionRefusedError: [Errno 111] Connection refused to 10.0.0.5:8443" if s == "F" else ""))
-    a = analyse(res, run_order=["r1", "r2", "r3", "r4", "r5"])
-    assert a.flaky == []
-    assert len(a.incidents) == 1
-    inc = a.incidents[0]
-    assert inc.run_id == "r3" and inc.tests == 6
-    # history shows the outage run distinctly
-    assert a.clusters[0].is_incident
+def test_flaky_and_quarantine_from_history_plus_inputs():
+    hist = [make_run(i, {"t::flip": "PF"[i % 2], "t::ok": "P"}) for i in range(4)]
+    cur = make_run(4, {"t::flip": "F", "t::ok": "P"})
+    result = analyze([cur], history=hist)
+    assert [f.test_id for f in result.flaky] == ["t::flip"]
+    assert [q.test_id for q in result.quarantine] == ["t::flip"]
+    flip_fail = next(f for f in result.new_failures + result.known_failures if f["test_id"] == "t::flip")
+    assert flip_fail["is_flaky"]
 
 
-def test_a_single_network_failure_is_not_an_incident():
-    res = history("api::one", "PFPFP", "ConnectionRefusedError: refused") + \
-          [x for i in range(5) for x in history(f"api::ok{i}", "PPPPP")]
-    a = analyse(res, run_order=["r1", "r2", "r3", "r4", "r5"])
-    assert a.incidents == []
-    assert [f.test_id for f in a.flaky] == ["api::one"]
+def test_trends_cover_history_and_inputs_in_time_order():
+    hist = [make_run(i, {"t::a": "P", "t::b": "F"}) for i in range(3)]
+    result = analyze([make_run(3, {"t::a": "P", "t::b": "P"})], history=hist)
+    assert [t["run_id"] for t in result.trends] == ["run-0", "run-1", "run-2", "run-3"]
+    assert result.trends[-1]["pass_rate"] == 1.0 and result.trends[0]["pass_rate"] == 0.5
 
 
-def test_clusters_hitting_latest_run_rank_above_old_outages():
-    res = [r(f"api::t{i}", s, f"r{j + 1}", "ConnectionRefusedError: refused" if s == "F" else "")
-           for i in range(6) for j, s in enumerate("FPP")]
-    res += history("ui::coupon", "PPF", "Error: locator.click failed\n\nLocator: getByTestId('coupon-apply')")
-    a = analyse(res, run_order=["r1", "r2", "r3"])
-    assert a.clusters[0].tests == {"ui::coupon"}
-    assert "getByTestId('coupon-apply')" in a.clusters[0].headline
+def test_to_dict_is_json_serialisable():
+    import json
+    json.dumps(analyze([_current()]).to_dict())
 
 
-def test_pass_on_retry_shows_as_R_in_history():
-    t = r("y::retry", "P", "r2"); t.retries_failed = 1
-    a = analyse([r("y::retry", "P", "r1"), t], run_order=["r1", "r2"])
-    assert a.flaky[0].history == "PR"
-
-
-def test_regressions_rank_above_long_standing_failures():
-    res = (history("old::a", "FFFF", "Image Not Found: Header") + history("old::b", "FFFF", "Image Not Found: Header")
-           + history("reg::gst", "PPFF", "AssertionError: assert 1499.0 == 1529.0"))
-    a = analyse(res, run_order=["r1", "r2", "r3", "r4"])
-    assert a.clusters[0].tests == {"reg::gst"} and a.clusters[0].has_regression
+def test_previous_failure_with_a_different_signature_is_a_new_failure_mode():
+    prev = make_run(1, {"t::x": "F"}, messages={"t::x": "TimeoutError: service did not become healthy"})
+    cur = make_run(2, {"t::x": "F"}, messages={"t::x": "AssertionError: assert 'a' == 'b'"})
+    result = analyze([cur], history=[prev])
+    assert [f["test_id"] for f in result.new_failures] == ["t::x"]

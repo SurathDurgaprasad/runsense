@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.larkspur.payments.PaymentGatewayTest" time="6.120" tests="3" errors="0" skipped="1" failures="1" timestamp="2026-12-22T09:02:00">
+  <properties>
+    <property name="java.version" value="21.0.5"/>
+    <property name="runsense.run_id" value="ci-1042"/>
+    <property name="runsense.commit" value="a1c9e02"/>
+    <property name="runsense.branch" value="main"/>
+    <property name="runsense.config" value="linux-jdk21"/>
+  </properties>
+  <testcase name="chargesCard" classname="com.larkspur.payments.PaymentGatewayTest" time="0.612"/>
+  <testcase name="refundsPartialAmount" classname="com.larkspur.payments.PaymentGatewayTest" time="1.503">
+    <failure message="expected:&lt;REFUNDED&gt; but was:&lt;PENDING&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected:&lt;REFUNDED&gt; but was:&lt;PENDING&gt;
+	at com.larkspur.payments.PaymentGatewayTest.refundsPartialAmount(PaymentGatewayTest.java:118)</failure>
+  </testcase>
+  <testcase name="handles3DSChallenge" classname="com.larkspur.payments.PaymentGatewayTest" time="0.000">
+    <skipped message="3DS sandbox not provisioned"/>
+  </testcase>
+</testsuite>

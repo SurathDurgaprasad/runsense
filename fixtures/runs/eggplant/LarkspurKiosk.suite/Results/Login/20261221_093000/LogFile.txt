@@ -1,0 +1,5 @@
+2026-12-21 09:30:00.050 +0000	START		Running Login.script (suite LarkspurKiosk)
+2026-12-21 09:30:01.000 +0000	Connect		SUT kiosk-win11-01 via VNC
+2026-12-21 09:30:10.400 +0000	Click		LoginButton at (412, 388)
+2026-12-21 09:30:15.400 +0000	Success		Login.script executed successfully
+2026-12-21 09:30:59.000 +0000	END		Duration 00:00:59

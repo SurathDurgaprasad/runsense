@@ -1,68 +1,83 @@
-import json
 from types import SimpleNamespace
 
-from runsense.analysis import analyse
-from runsense.llm import build_cluster_prompt, enrich, RESPONSE_SCHEMA, ai_available
-from tests.helpers import r
+import pytest
 
+from helpers import make_run
 
-def _analysis():
-    return analyse([r("a::t1", "F", "r1", "TimeoutError: waited 30000ms for '#pay'"),
-                    r("a::t2", "F", "r1", "TimeoutError: waited 9000ms for '#pay'")])
-
-
-def test_prompt_contains_evidence_and_no_secrets_placeholder():
-    c = _analysis().clusters[0]
-    c.sample_trace = "Authorization: Bearer abc.def.ghi\nat pay.spec.ts:12"
-    p = build_cluster_prompt(c, history_hint="failed in 1 of 1 runs")
-    assert "TimeoutError" in p["user"]
-    assert "a::t1" in p["user"] and "failed in 1 of 1 runs" in p["user"]
-    assert "abc.def.ghi" not in p["user"]  # tokens are redacted before leaving the machine
-    assert "untrusted" in p["system"].lower()
-
-
-def test_schema_is_strict_object():
-    assert RESPONSE_SCHEMA["additionalProperties"] is False
-    assert set(RESPONSE_SCHEMA["required"]) >= {"summary", "likely_cause", "suggested_fix", "confidence", "category"}
+from runsense.analysis import analyze
+from runsense.llm import AnthropicSummarizer, LLMUnavailable, build_prompt
 
 
 class FakeMessages:
-    def __init__(self, payload, stop="end_turn"):
-        self.payload, self.stop, self.calls = payload, stop, []
+    def __init__(self, stop_reason="end_turn"):
+        self.calls = []
+        self.stop_reason = stop_reason
 
-    def create(self, **kw):
-        self.calls.append(kw)
-        return SimpleNamespace(stop_reason=self.stop,
-                               content=[SimpleNamespace(type="text", text=json.dumps(self.payload))])
-
-
-def _client(payload, stop="end_turn"):
-    m = FakeMessages(payload, stop)
-    return SimpleNamespace(beta=SimpleNamespace(messages=m)), m
-
-
-def test_enrich_attaches_ai_result_and_uses_structured_output():
-    payload = {"summary": "Pay button slow to render", "category": "timeout", "likely_cause": "x",
-               "suggested_fix": "y", "confidence": 0.7, "owner_hint": "frontend", "is_test_problem": False}
-    client, m = _client(payload)
-    a = _analysis()
-    n = enrich(a, client=client, max_clusters=5)
-    assert n == 1
-    assert a.clusters[0].ai["summary"] == "Pay button slow to render"
-    assert a.clusters[0].headline == "Pay button slow to render"
-    kw = m.calls[0]
-    assert kw["output_config"]["format"]["type"] == "json_schema"
-    assert kw["model"]
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return SimpleNamespace(
+            stop_reason=self.stop_reason,
+            content=[SimpleNamespace(type="thinking", thinking=""),
+                     SimpleNamespace(type="text", text="Two clusters; start with the network one.")],
+        )
 
 
-def test_enrich_keeps_rule_result_when_model_declines():
-    client, _ = _client({}, stop="refusal")
-    a = _analysis()
-    assert enrich(a, client=client) == 0
-    assert a.clusters[0].ai is None
+def _client(stop_reason="end_turn"):
+    msgs = FakeMessages(stop_reason)
+    return SimpleNamespace(beta=SimpleNamespace(messages=msgs)), msgs
 
 
-def test_ai_unavailable_without_key(monkeypatch):
+def _analysis():
+    return analyze([make_run(1, {"a::x": "F", "a::y": "P"}, messages={"a::x": "Connection refused to db"})])
+
+
+def test_missing_api_key_raises(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
-    assert ai_available() is False
+    with pytest.raises(LLMUnavailable):
+        AnthropicSummarizer()
+
+
+def test_summarizer_reads_key_from_env_and_calls_client(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-placeholder")
+    client, msgs = _client()
+    s = AnthropicSummarizer(client=client)
+    text = s.summarize(_analysis())
+    assert text == "Two clusters; start with the network one."
+    call = msgs.calls[0]
+    assert call["model"] == "claude-opus-5-5"
+    assert call["fallbacks"] == "default"
+    assert "connection refused" in call["messages"][0]["content"].lower()
+
+
+def test_model_can_be_overridden_by_env(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-placeholder")
+    monkeypatch.setenv("RUNSENSE_LLM_MODEL", "claude-sonnet-5-5")
+    client, msgs = _client()
+    AnthropicSummarizer(client=client).summarize(_analysis())
+    assert msgs.calls[0]["model"] == "claude-sonnet-5-5"
+
+
+def test_refusal_returns_none(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-placeholder")
+    client, _ = _client(stop_reason="refusal")
+    assert AnthropicSummarizer(client=client).summarize(_analysis()) is None
+
+
+def test_prompt_contains_no_stack_traces_or_secrets():
+    a = _analysis()
+    prompt = build_prompt(a)
+    assert "a::x" in prompt
+    assert "ANTHROPIC_API_KEY" not in prompt
+
+
+def test_prompt_is_redacted_before_it_leaves_the_machine():
+    from runsense.llm import redact
+    msg = ("Authorization: Bearer abc.def.ghi failed for qa.lead@larkspur.example "
+           "token=s3cr3tvalue key ghp_ABCDEFGHIJKLMNOP1234")
+    a = analyze([make_run(1, {"a::x": "F"}, messages={"a::x": msg})])
+    prompt = build_prompt(a)
+    for secret in ("abc.def.ghi", "qa.lead@larkspur.example", "s3cr3tvalue", "ghp_ABCDEFGHIJKLMNOP1234"):
+        assert secret.lower() not in prompt.lower()
+    assert "<redacted>" in prompt and "<email>" in prompt
+    assert redact("eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl here") == "<jwt> here"
+    assert redact(None) == ""

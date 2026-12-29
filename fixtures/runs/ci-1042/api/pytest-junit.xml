@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="1.6" timestamp="2026-12-22T09:05:00.000000+00:00" hostname="ci-agent-02">
+    <properties>
+      <property name="runsense.run_id" value="ci-1042"/>
+      <property name="runsense.commit" value="a1c9e02"/>
+      <property name="runsense.config" value="py3.12-linux"/>
+    </properties>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_create_order" file="tests/api/test_orders.py" line="18" time="0.311"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_order_total_includes_shipping" file="tests/api/test_orders.py" line="42" time="0.270"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_refund_order" file="tests/api/test_orders.py" line="60" time="0.402"/>
+    <testcase classname="tests.api.test_orders.TestOrders" name="test_list_orders_paginates" file="tests/api/test_orders.py" line="77" time="0.510"><failure message="AssertionError: assert 20 == 25">E       AssertionError: assert 20 == 25
+tests/api/test_orders.py:84: AssertionError</failure></testcase>
+    <testcase classname="tests.api.test_search" name="test_search_by_sku[MUG-001]" file="tests/api/test_search.py" line="9" time="0.141"/>
+  </testsuite>
+</testsuites>

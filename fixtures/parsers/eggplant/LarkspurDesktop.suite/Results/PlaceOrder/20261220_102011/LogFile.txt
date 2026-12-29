@@ -1,0 +1,4 @@
+2026-12-20 10:20:11.010 +0000	START		Running PlaceOrder.script (suite LarkspurDesktop)
+2026-12-20 10:20:12.300 +0000	Connect		SUT kiosk-win11-07 via VNC
+2026-12-20 10:22:15.900 +0000	Success		PlaceOrder.script executed successfully
+2026-12-20 10:22:16.000 +0000	END		Duration 00:02:05

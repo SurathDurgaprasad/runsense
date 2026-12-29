@@ -1,105 +1,254 @@
-# RunSense
+# runsense
 
-Test-failure triage for automation engineers. RunSense reads CI test results, groups every
-failure by its real cause, separates flaky tests and environment outages from regressions,
-and suggests the next action. It writes an HTML report, a Markdown standup note and JSON.
+Test-failure triage for CI. runsense reads test results from four kinds of tools and converts them into one model. It groups failures that share an error signature into clusters and puts each cluster in a category. It separates new failures from known ones, scores flaky tests across runs, and gates the build. Output is a single-file HTML report, JSON and Markdown (for a PR comment). The same functions are available over MCP.
 
-Product idea: "AI Micro-SaaS for Test Engineers", proposed at ₹799 per engineer per month.
-Status: working MVP with synthetic demo data. Not deployed, no accounts, no payments.
+All sample data in this repository is made up (a fictional "Larkspur" shop). runsense makes no network calls, except the optional LLM summary, which is off by default.
 
-## What works today
+- **Parsers**:
+  - JUnit XML: generic, Maven Surefire (including `flakyFailure`/`rerunFailure`), `pytest --junitxml`, and nested `<testsuites>`.
+  - Playwright JSON reporter: retries, the `flaky` status, attachment paths.
+  - pytest-json-report: `rerun` entries, xfail/xpass.
+  - Eggplant Functional/DAI-style results: `RunHistory.csv` + `LogFile.txt`. See [Eggplant format](#eggplant-format-assumed).
+- **Normalised model**: suite, test id, name, file, status (`passed`/`failed`/`error`/`skipped`/`flaky`), duration, message, stack trace, retries, run id, timestamp. Attachments, source format and phase (setup/call/teardown) are kept too.
+- **Triage**:
+  - Failures are clustered by a normalised signature, with numbers, hex, UUIDs, paths, URLs, timestamps and line numbers removed.
+  - Each cluster gets a category: assertion, timeout, element not found / locator, network, environment/config, infra/OOM, setup/teardown, or unclassified.
+  - Each cluster gets a likely owner (product, test or infra) and suggested next steps.
+  - Clusters are ranked by impact.
+- **Flaky detection**: across runs from the inputs plus an optional local SQLite history. A test is flaky when any of these is true:
+  - it passed only after a retry (Playwright `flaky` is honoured);
+  - it both passed and failed on the same commit and config;
+  - it flipped between pass and fail at least 3 times at a rate at or above `--flip-threshold` (default 0.3).
+  
+  Each test gets a score from 0 to 1. A quarantine list is written out.
+- **Reports**: self-contained HTML (inline CSS and SVG, no external requests), JSON and Markdown. runsense never posts anything.
+- **CI gate**: `runsense gate` exits 0 (pass), 1 (gate failed) or 2 (usage or parse error).
+- **MCP server**: built on the official MCP Python SDK (`mcp` 2.x, stdio transport). Tools: `analyze_results`, `list_clusters`, `get_flaky_tests`, `gate_check`, `render_markdown`, `explain_failure`.
+- **Upload UI**: `runsense serve` opens a page where you drop result files and get the HTML report back. Standard library only; it ships as a Docker image with a Render Blueprint. See [Upload UI](#upload-ui) and [HOSTING.md](HOSTING.md).
 
-| Area | Details |
+A sample report built from the fixtures is in [`examples/report.html`](examples/report.html), with [`report.md`](examples/report.md) and [`report.json`](examples/report.json) alongside it.
+
+## Setup (Python 3.11+)
+
+Windows (PowerShell):
+
+```powershell
+cd runsense
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+# optional LLM summary support
+.venv\Scripts\python -m pip install -e ".[llm]"
+```
+
+Linux / macOS:
+
+```bash
+cd runsense
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pip install -e ".[llm]"   # optional
+```
+
+Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime, used by the MCP server); `pytest` (dev); `anthropic` (optional). The upload UI and the landing page builder use the standard library only. All of them install on Python 3.14. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
+
+## Usage
+
+```bash
+# Analyse results: files, directories (recursive) and globs can be mixed.
+# Directories and globs pick up .xml/.json/.csv and LogFile.txt only.
+runsense analyze --results "fixtures/runs" --html out/report.html --json out/report.json --md out/report.md
+
+# Store runs in local history (SQLite, default .runsense/history.db)
+runsense ingest --results "fixtures/runs/ci-104*" fixtures/runs/eggplant --db .runsense/history.db
+
+# Write a baseline of currently failing tests (optionally with the quarantine list)
+runsense baseline --results fixtures/runs/ci-1045 --output baseline.json --db .runsense/history.db --with-quarantine
+
+# CI gate
+runsense gate --results "results/**/*.xml" "results/playwright.json" --max-new-failures 0 --ignore-flaky --baseline baseline.json --db .runsense/history.db
+
+# Flakiness scores and quarantine list (.json with details, or .txt with one test id per line)
+runsense flaky --results fixtures/runs --output quarantine.txt --min-score 0.2
+```
+
+Common options:
+- `--run-id`, `--commit`, `--branch` and `--config` override the metadata in the files.
+- `--flip-threshold` sets the flip rate at which a test counts as flaky.
+- `--quarantine-score` sets the minimum score for the quarantine list.
+- `--llm-summary` adds an LLM-written summary to the reports.
+
+`python -m runsense ...` works the same as the `runsense` command.
+
+### What counts as "new"
+
+The current state is the latest result of each test across the input runs. A failing test is **known** in either of these cases:
+- it is in the baseline (matched by test id or by signature);
+- it failed with the **same signature** in an earlier run, from the inputs or from the history db.
+
+Every other failing test is **new**. A test that failed before for a different reason counts as a new failure mode. Quarantined tests (from the baseline) never block the gate. Flaky tests block it unless you pass `--ignore-flaky`.
+
+### Gate exit codes
+
+| Code | Meaning |
 |---|---|
-| Formats | JUnit/xUnit XML, Playwright JSON reporter (retries folded in), pytest-json-report, Eggplant Functional `LogFile.txt` |
-| Grouping | Error messages are normalised (numbers, durations, IDs, IPs, paths, URLs masked; locators kept) and hashed into a signature |
-| History | Per-test pass/fail history across runs: flaky (flips or pass-on-retry), new failures (regressions), still failing |
-| Outages | Many tests failing the same environmental way in one run become an incident and don't count as flaky |
-| Diagnosis | Ordered rule set: auth, 5xx, network, environment/config, image match, locator, timeout, test data, code defect, assertion. Each has a cause, a fix and a confidence, plus the identifying subject (locator, image, env var, host, compared values) |
-| AI triage (optional) | One structured-output Claude call per top cause; evidence redacted first; any failure falls back to the rules |
-| Outputs | Self-contained `report.html`, `standup.md`, `analysis.json` |
-| Entry points | CLI with CI gate (`--fail-on-new` exits 3), stdlib upload UI, MCP server (stdio) |
-| Tests | 62 pytest tests (`python -m pytest`) |
+| 0 | Gate passed: new failures <= `--max-new-failures` |
+| 1 | Gate failed |
+| 2 | Usage error, unreadable or unknown results file, no files matched, bad baseline |
 
-## Quick start
+### Run metadata
 
-```bash
-pip install .                       # Python 3.10+, only dependency is Jinja2
-python samples/generate_samples.py samples/runs
-runsense analyze samples/runs/nightly-* --out samples/report --title "BazaarLane nightly"
+Results from different tools are joined into one CI run by run id. runsense reads these keys:
+- `runsense.run_id`, `runsense.commit`, `runsense.branch`, `runsense.config`
+- or the plain names: `run_id`, `commit`, `branch`, `config`
+
+They are read from JUnit `<property>` elements, Playwright `config.metadata`, pytest-json-report `environment`, and the Eggplant `RunID` column. Files without a run id that are passed in one invocation are treated as one run, for example sharded JUnit files. CLI flags override the file values.
+
+## GitHub Actions example (text only, not installed anywhere)
+
+```yaml
+# .github/workflows/tests.yml (excerpt)
+- name: Run tests
+  run: |
+    pytest --junitxml=results/api.xml || true
+    npx playwright test --reporter=json > results/playwright.json || true
+- name: Restore runsense history
+  uses: actions/cache@v4
+  with:
+    path: .runsense
+    key: runsense-${{ github.ref_name }}-${{ github.run_id }}
+    restore-keys: runsense-${{ github.ref_name }}-
+- name: Triage and gate
+  run: |
+    pip install ./tools/runsense
+    runsense gate --results results --commit "${{ github.sha }}" --run-id "gh-${{ github.run_id }}" \
+      --baseline .runsense/baseline.json --db .runsense/history.db \
+      --max-new-failures 0 --ignore-flaky --html runsense-report.html --md runsense-comment.md
+- name: Remember this run
+  if: always()
+  run: runsense ingest --results results --commit "${{ github.sha }}" --run-id "gh-${{ github.run_id }}" --db .runsense/history.db
+- uses: actions/upload-artifact@v4
+  if: always()
+  with: { name: runsense-report, path: "runsense-report.html" }
+# Posting runsense-comment.md to the PR is left to your own step (runsense never posts).
 ```
 
-Each argument is one run, oldest first: a folder (every result file inside belongs to that
-run) or a single file.
-
-### CI gate
+## Upload UI
 
 ```bash
-runsense analyze runs/prev runs/current --out triage --fail-on-new   # exit 3 on new failures
+runsense serve                       # http://127.0.0.1:8765 ; --host/--port, or env PORT
+docker build -t runsense . && docker run -p 8765:8765 runsense
 ```
 
-### Upload UI
+Drop result files from one or more runs on the page and the HTML report comes back. Each file is one run, unless several files carry the same run id in their metadata (sharded results of one CI job): those are joined as the CLI joins them. Runs are ordered by the time stored in them; a file without one counts as run in upload order. Uploads are parsed in a temporary folder that is deleted before the answer is sent, and nothing is logged.
 
-```bash
-runsense serve --port 8765          # or: docker build -t runsense . && docker run -p 8765:8765 runsense
-```
+Limits: 30 files, `RUNSENSE_MAX_UPLOAD_MB` in total (default 20), `RUNSENSE_RATE_LIMIT` analyses per client per hour (default 20, in memory, so per instance). `GET /healthz` answers `ok`. The page has no login, so run it on localhost or behind your own auth. The upload UI shows the analysis of the uploaded runs only; it has no baseline or history db.
 
-Each uploaded file is one run, in upload order. Limits: 30 files, 50 MB. It has no login, so
-run it on localhost or behind your own auth.
+## MCP server
 
-### MCP server
+Start it with `runsense-mcp` or `python -m runsense.mcp_server`. It uses the stdio transport and reads local paths only.
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `analyze_results` | `paths`, `baseline?`, `db?`, `flip_threshold?` | summary, top 5 clusters, new/known failures, flaky test ids |
+| `list_clusters` | `paths`, `limit?`, `category?`, `baseline?`, `db?` | clusters ranked by impact, with a sample message and stack trace |
+| `get_flaky_tests` | `paths?`, `db?`, `min_score?`, `flip_threshold?` | flakiness details and the quarantine list |
+| `gate_check` | `paths`, `max_new_failures?`, `ignore_flaky?`, `baseline?`, `db?` | gate result (`passed`, `exit_code`, `blocking`, `ignored`) |
+| `render_markdown` | `paths`, `baseline?`, `db?`, `max_new_failures?`, `ignore_flaky?` | Markdown report text |
+| `explain_failure` | `message`, `stack_trace?` | signature, category, likely owner and next steps for one failure |
+
+Bad input, such as no matching files, an unreadable file or a bad baseline, comes back as a tool error with a readable message.
+
+Sample MCP client config, for example for Claude Desktop or Claude Code. Adjust the paths; this project does not edit your own config:
 
 ```json
-{ "mcpServers": { "runsense": { "command": "runsense", "args": ["mcp"] } } }
+{
+  "mcpServers": {
+    "runsense": {
+      "command": "C:\\path\\to\\runsense\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "runsense.mcp_server"],
+      "env": { "RUNSENSE_DB": "C:\\path\\to\\runsense\\.runsense\\history.db" }
+    }
+  }
+}
 ```
 
-Tools: `analyse_test_results(paths, max_clusters)` and `explain_failure(message)`. It reads
-the paths you pass on the machine where it runs. Built with the `mcp` 2.x SDK (`MCPServer`).
+On Linux/macOS the command is `/path/to/runsense/.venv/bin/python` (or the `runsense-mcp` entry point).
 
-### AI triage (optional)
+## Environment variables
 
-```bash
-pip install ".[ai]"
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-runsense analyze runs/* --ai
+Copy `.env.example`. runsense reads variables from the process environment only; it does not load `.env` files itself.
+
+| Variable | Used for |
+|---|---|
+| `ANTHROPIC_API_KEY` | Optional. Enables `--llm-summary`. Without it, runsense prints a warning and carries on. |
+| `RUNSENSE_LLM_MODEL` | Optional. Model for the summary (default `claude-opus-5-5`). |
+| `RUNSENSE_DB` | Optional. Default history db for `analyze`/`gate`/`flaky`/`baseline` (and `ingest`, which otherwise uses `.runsense/history.db`). |
+| `PORT` | Optional. Port for `runsense serve` (default 8765). Hosting platforms set it. |
+| `RUNSENSE_MAX_UPLOAD_MB` | Optional. Upload UI size limit in MB (default 20). |
+| `RUNSENSE_RATE_LIMIT` | Optional. Upload UI analyses per client per hour (default 20). |
+
+No secrets are hardcoded. The LLM summary sends only these: counts, cluster signatures and categories, test ids, and flaky test ids, after masking tokens, key=value secrets, JWTs, API-key-shaped strings and e-mail addresses. It never sends stack traces or attachments. It is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
+
+## Eggplant format (assumed)
+
+Real Eggplant Functional / DAI result layouts differ by version and configuration. runsense supports this documented layout; adapt your export to it if yours differs:
+
+```
+<Suite>.suite/Results/<Script>/RunHistory.csv
+<Suite>.suite/Results/<Script>/<YYYYMMDD_HHMMSS>/LogFile.txt
 ```
 
-Defaults: model `claude-opus-5-6` (`RUNSENSE_MODEL`), effort `medium` (`RUNSENSE_EFFORT`),
-up to 8 causes per run, server-side refusal fallbacks on (`fallbacks="default"`), JSON schema
-output. Claude Opus 5.6 needs 30-day data retention on the API account; under zero data
-retention set `RUNSENSE_MODEL=claude-opus-5-5`. The prompt and schema are in `runsense/llm.py`.
-Tokens, keys, cookies and emails are redacted before evidence is sent. The AI path is
-unit-tested with a fake client only; it has not been run against the live API yet.
-
-## Layout
+`RunHistory.csv` has one row per execution of the script:
 
 ```
-runsense/
-  model.py        TestResult, Status
-  parsers.py      format detection and the four parsers
-  signature.py    message normalisation and signatures
-  causes.py       rule-based diagnosis and subject extraction
-  analysis.py     clusters, history, flaky, new, persistent, incidents, ranking
-  llm.py          optional Claude refinement (prompt, schema, redaction)
-  report.py       HTML / Markdown / JSON
-  templates/      report.html.j2
-  cli.py web.py mcp_server.py
-samples/generate_samples.py   synthetic BazaarLane nightly runs (fictional store)
-samples/report/               sample output
-demo/                         landing page builder (python demo/build_demo.py samples/report demo/site)
-tests/                        pytest suite and fixtures
+RunDate,Status,Duration,Errors,Warnings,Exceptions,LogFile[,RunID]
+2026-12-19 10:15:03 +0000,Failure,00:01:12,1,0,0,20261219_101503/LogFile.txt
 ```
 
-## Going live: what's needed
+- `Status` is `Success`, `Failure` or `Error`. Any other value is treated as an error.
+- `Duration` is `HH:MM:SS` or seconds.
+- `LogFile` is relative to the CSV.
+- `RunID` is an optional runsense extension that joins the row to a CI run id. Without it, the id is `eggplant-<suite>-<timestamp>`.
 
-1. Name check: "RunSense" is a working name; check trademarks and the domain before branding.
-2. Hosting: the upload UI runs as-is in a container. A paid tier needs accounts, a database for
-   run history (Postgres/Supabase), object storage for uploads, and an ingest API so CI can push
-   results (`curl -F files=@junit.xml https://.../api/runs` with a per-project token).
-3. Integrations for Pro: Slack/Teams/email standup, GitHub/GitLab PR comment, CI plugins.
-4. Payments: Razorpay subscriptions for ₹799 and ₹3,999 plans, GST invoicing.
-5. AI cost control: per-plan cap on AI-triaged causes per run; cache results by signature.
-6. Privacy: test output can contain customer data. Publish a retention policy, offer
-   rules-only mode, keep redaction on.
-7. Real-world tuning: run on a few real suites (Surefire, Cypress via JUnit, Robot via xUnit)
-   and grow the rule set from what lands in "Needs a human look".
+`LogFile.txt` is tab-separated, with the columns `timestamp`, `event`, `argument` and `details`. The events runsense uses:
+- `START`, with details `Running <Script>.script (suite <Suite>)`
+- `Error`, `Exception`, `Failure`, `Success`, `Warning`
+- `END`, with details `Duration HH:MM:SS`
+
+The message comes from the first `Error` line, or from the first `Exception` line when the script was aborted by an exception. The "stack trace" is the list of problem lines. The test id is `<Suite>/<Script>`. When a directory is loaded, LogFile.txt files under a script folder that has a RunHistory.csv are not loaded again on their own.
+
+## Architecture
+
+```
+src/runsense/
+  model.py         TestResult / Run / Status: the normalised model
+  parsers/         junit.py, playwright.py, pytest_json.py, eggplant.py, common.py; detect_format + parse_file
+  loader.py        path/glob/directory expansion, merging files into runs by run id
+  signature.py     message normalisation -> clustering signature
+  categorize.py    category rules, likely owner, next steps
+  flaky.py         flakiness scoring + quarantine list
+  history.py       SQLite history store (runs + results)
+  baseline.py      known-failure / quarantine baseline file
+  analysis.py      pipeline: current snapshot, clusters, new vs known, flaky, trends
+  gate.py          gate evaluation + exit codes
+  report/          html.py (single file, inline CSS/SVG), markdown.py, JSON in __init__.py
+  llm.py           optional Summarizer (Anthropic SDK, injectable client)
+  cli.py           argparse CLI (analyze, gate, ingest, flaky, baseline, serve)
+  mcp_server.py    MCPServer (stdio) tools
+  web.py           upload UI (standard library http.server)
+demo/              landing page: landing.html + build_demo.py -> demo/site/
+Dockerfile, render.yaml   upload UI image and Render Blueprint (see HOSTING.md)
+scripts/generate_fixtures.py   deterministic multi-run fixture generator
+fixtures/parsers/  hand-written fixtures per format/variant
+fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regression, outage cases
+```
+
+Data flow: parsers produce `Run`s. The loader merges them by run id. `analyze()` combines them with the history db and the baseline, which gives an `Analysis`. The gate, the renderers, the CLI and the MCP tools all consume that `Analysis`.
+
+Clustering detail: the signature is the first meaningful line of the message (or of the stack trace when the message is empty), normalised. The cluster category comes from the cluster's first member. Impact = 3 x tests + runs it appeared in + 5 if new + a category weight (infra, environment and setup score higher because they block many tests).
+
+## Product and pricing (proposed)
+
+"AI Micro-SaaS for Test Engineers". The landing page (`python demo/build_demo.py`, then open `demo/site/index.html`) shows the proposed plans: Community ₹0 (CLI, upload page, MCP server), Pro ₹799 per engineer per month, Team ₹3,999 per month for up to 10. Payments, accounts and hosted history are not built; see [HOSTING.md](HOSTING.md).
+
+See [TESTING.md](TESTING.md) for the test suite and known gaps.

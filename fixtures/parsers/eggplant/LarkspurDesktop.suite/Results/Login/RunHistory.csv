@@ -1,0 +1,4 @@
+RunDate,Status,Duration,Errors,Warnings,Exceptions,LogFile
+2026-12-18 10:15:02 +0000,Success,00:00:41,0,0,0,20261218_101502/LogFile.txt
+2026-12-19 10:15:03 +0000,Failure,00:01:12,1,0,0,20261219_101503/LogFile.txt
+2026-12-20 10:15:02 +0000,Success,00:00:39,0,1,0,20261220_101502/LogFile.txt

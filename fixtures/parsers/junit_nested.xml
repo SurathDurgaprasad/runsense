@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up nested <testsuites>/<testsuite>/<testsuite> output (e.g. from a .NET or Gradle aggregator). -->
+<testsuites name="larkspur-all" tests="4" failures="1" errors="0" time="2.5">
+  <testsuite name="checkout" timestamp="2026-12-20T11:00:00Z">
+    <testsuite name="checkout.payments" file="src/test/payments/CardTests.cs">
+      <testcase name="ChargesVisa" classname="Larkspur.Checkout.Payments.CardTests" time="0.5"/>
+      <testcase name="RejectsExpiredCard" classname="Larkspur.Checkout.Payments.CardTests" time="0.7">
+        <failure type="Assert.AreEqual failed">Assert.AreEqual failed. Expected:&lt;Declined&gt;. Actual:&lt;Approved&gt;.
+   at Larkspur.Checkout.Payments.CardTests.RejectsExpiredCard() in /src/test/payments/CardTests.cs:line 58</failure>
+      </testcase>
+    </testsuite>
+    <testsuite name="checkout.shipping">
+      <testcase name="QuotesNextDay" classname="Larkspur.Checkout.Shipping.QuoteTests" time="1.1"/>
+      <testcase name="QuotesInternational" classname="Larkspur.Checkout.Shipping.QuoteTests" time="0.2">
+        <skipped/>
+      </testcase>
+    </testsuite>
+  </testsuite>
+</testsuites>

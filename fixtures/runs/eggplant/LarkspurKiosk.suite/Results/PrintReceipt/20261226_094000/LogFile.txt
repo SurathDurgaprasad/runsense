@@ -1,0 +1,5 @@
+2026-12-26 09:40:00.050 +0000	START		Running PrintReceipt.script (suite LarkspurKiosk)
+2026-12-26 09:40:01.000 +0000	Connect		SUT kiosk-win11-06 via VNC
+2026-12-26 09:40:10.400 +0000	Error		Image Not Found: ReceiptPrintedToast (searched for 8.0 seconds)
+2026-12-26 09:40:15.400 +0000	Failure		PrintReceipt.script failed with 1 error
+2026-12-26 09:40:59.000 +0000	END		Duration 00:00:59

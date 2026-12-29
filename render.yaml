@@ -1,4 +1,5 @@
-# Render Blueprint: New > Blueprint, pick this repository. Free plan, no card needed.
+# Render Blueprint (from the cloud build): New > Blueprint, pick this repository.
+# Free plan. Nothing is created until Surath opens the account and applies the Blueprint.
 services:
   - type: web
     name: runsense

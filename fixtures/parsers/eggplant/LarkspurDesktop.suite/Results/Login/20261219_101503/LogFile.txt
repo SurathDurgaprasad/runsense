@@ -1,0 +1,6 @@
+2026-12-19 10:15:03.100 +0000	START		Running Login.script (suite LarkspurDesktop)
+2026-12-19 10:15:04.220 +0000	Connect		SUT kiosk-win11-03 via VNC
+2026-12-19 10:15:06.010 +0000	Click	LoginButton	at (412, 388)
+2026-12-19 10:15:16.990 +0000	Error		Image Not Found: WelcomeBanner (searched for 10.0 seconds)
+2026-12-19 10:15:17.000 +0000	Failure		Login.script failed with 1 error
+2026-12-19 10:16:15.003 +0000	END		Duration 00:01:12

@@ -1,0 +1,4 @@
+2026-12-19 10:20:10.010 +0000	START		Running PlaceOrder.script (suite LarkspurDesktop)
+2026-12-19 10:20:30.010 +0000	Exception		Connection to SUT failed: kiosk-win11-07:5900 (Connection refused)
+2026-12-19 10:20:30.020 +0000	Error		PlaceOrder.script aborted by exception
+2026-12-19 10:20:30.500 +0000	END		Duration 00:00:20

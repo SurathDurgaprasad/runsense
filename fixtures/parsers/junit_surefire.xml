@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up Maven Surefire report (fictional "Larkspur" shop backend). -->
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           name="com.larkspur.cart.CartServiceTest" time="4.812" tests="6" errors="1" skipped="1" failures="2"
+           timestamp="2026-12-20T10:15:02">
+  <properties>
+    <property name="java.version" value="21.0.5"/>
+    <property name="runsense.run_id" value="ci-2001"/>
+    <property name="runsense.commit" value="4be1f0c"/>
+    <property name="runsense.branch" value="main"/>
+    <property name="os.name" value="Linux"/>
+  </properties>
+  <testcase name="addsItemToEmptyCart" classname="com.larkspur.cart.CartServiceTest" time="0.112"/>
+  <testcase name="appliesPercentageDiscount" classname="com.larkspur.cart.CartServiceTest" time="0.208">
+    <failure message="expected:&lt;90.00&gt; but was:&lt;89.99&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected:&lt;90.00&gt; but was:&lt;89.99&gt;
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+	at com.larkspur.cart.CartServiceTest.appliesPercentageDiscount(CartServiceTest.java:74)
+</failure>
+    <system-out><![CDATA[INFO  CartService - applying discount SPRING25]]></system-out>
+  </testcase>
+  <testcase name="loadsCartFromRedis" classname="com.larkspur.cart.CartServiceTest" time="2.004">
+    <error message="Unable to connect to Redis at redis-cart:6379" type="io.lettuce.core.RedisConnectionException">io.lettuce.core.RedisConnectionException: Unable to connect to Redis at redis-cart:6379
+	at io.lettuce.core.RedisConnectionException.create(RedisConnectionException.java:78)
+Caused by: java.net.ConnectException: Connection refused
+</error>
+  </testcase>
+  <testcase name="mergesGuestCartOnLogin" classname="com.larkspur.cart.CartServiceTest" time="0.000">
+    <skipped message="Disabled until LARK-412 is fixed"/>
+  </testcase>
+  <testcase name="recalculatesTaxOnAddressChange" classname="com.larkspur.cart.CartServiceTest" time="0.731">
+    <flakyFailure message="Read timed out" type="java.net.SocketTimeoutException">
+      <stackTrace>java.net.SocketTimeoutException: Read timed out
+	at com.larkspur.tax.TaxClient.quote(TaxClient.java:41)</stackTrace>
+    </flakyFailure>
+  </testcase>
+  <testcase name="expiresStaleCarts" classname="com.larkspur.cart.CartServiceTest" time="1.020">
+    <failure message="Condition not satisfied after 1000ms" type="org.awaitility.core.ConditionTimeoutException">org.awaitility.core.ConditionTimeoutException: Condition not satisfied after 1000ms</failure>
+    <rerunFailure message="Condition not satisfied after 1000ms" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException</stackTrace>
+    </rerunFailure>
+    <rerunFailure message="Condition not satisfied after 1000ms" type="org.awaitility.core.ConditionTimeoutException">
+      <stackTrace>org.awaitility.core.ConditionTimeoutException</stackTrace>
+    </rerunFailure>
+  </testcase>
+</testsuite>
