@@ -1,14 +1,17 @@
 """End-to-end MCP tests: spawn the stdio server and call tools through an MCP client session.
 
-Each test opens its own session inside the test task (anyio cancel scopes must be
-entered and exited in the same task). Spawning is slow on Windows, so most tool
-checks share one session.
+Each test runs its own event loop with ``anyio.run`` and opens the session inside that
+one task (anyio cancel scopes must be entered and exited in the same task), so the suite
+needs no pytest async plugin. Spawning is slow on Windows, so most tool checks share one
+session.
 """
 
 import json
 import sys
 
+import anyio
 from mcp import Client, StdioServerParameters
+from mcp.client.stdio import get_default_environment
 
 from conftest import ROOT, RUNS
 
@@ -16,7 +19,10 @@ LATEST = str(RUNS / "ci-1046")
 
 
 def _params():
-    return StdioServerParameters(command=sys.executable, args=["-m", "runsense.mcp_server"], cwd=str(ROOT))
+    # The server runs from this source tree, installed or not (the SDK passes only a safe
+    # subset of the environment to the child, so PYTHONPATH is set here).
+    env = {**get_default_environment(), "PYTHONPATH": str(ROOT / "src")}
+    return StdioServerParameters(command=sys.executable, args=["-m", "runsense.mcp_server"], cwd=str(ROOT), env=env)
 
 
 def _payload(result):
@@ -24,7 +30,11 @@ def _payload(result):
     return json.loads(result.content[0].text)
 
 
-async def test_tools_through_a_real_stdio_session():
+def test_tools_through_a_real_stdio_session():
+    anyio.run(_tools_through_a_real_stdio_session)
+
+
+async def _tools_through_a_real_stdio_session():
     async with Client(_params()) as client:
         tools = {t.name for t in (await client.list_tools()).tools}
         assert {"analyze_results", "list_clusters", "get_flaky_tests", "gate_check", "render_markdown"} <= tools
@@ -51,7 +61,11 @@ async def test_tools_through_a_real_stdio_session():
         assert data["markdown"].startswith("## ")
 
 
-async def test_bad_input_returns_readable_tool_errors():
+def test_bad_input_returns_readable_tool_errors():
+    anyio.run(_bad_input_returns_readable_tool_errors)
+
+
+async def _bad_input_returns_readable_tool_errors():
     async with Client(_params()) as client:
         result = await client.call_tool("analyze_results", {"paths": [str(ROOT / "does-not-exist-*.xml")]})
         assert result.is_error
