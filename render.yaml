@@ -1,0 +1,15 @@
+# Render Blueprint (from the cloud build): New > Blueprint, pick this repository.
+# Free plan. Nothing is created until Surath opens the account and applies the Blueprint.
+services:
+  - type: web
+    name: runsense
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: RUNSENSE_MAX_UPLOAD_MB
+        value: "20"
+      - key: RUNSENSE_RATE_LIMIT
+        value: "20"
