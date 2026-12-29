@@ -93,3 +93,9 @@ TDD note: I wrote each test file before its module and ran it to see it fail fir
 - **Upload UI**: analyses only the uploaded files (no baseline, no history db); the rate limit is in memory, per instance; no login. `docker build` and the Render Blueprint were not run here (no Docker, no account).
 - **Not carried over from the cloud build** (`origin/main` history): outage/incident detection (many tests failing the same environmental way in one run), "subject" extraction (locator, image, env var, host) and per-cause confidence, the standup note, per-cause structured AI triage, and `analyze --fail-on-new` (use `runsense gate`). The landing page was not opened in a browser here (none available); its build is tested.
 - The HTML report was reviewed only in headless Edge at desktop width. Responsive CSS is present for narrow screens, but no mobile screenshot was taken.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`PYTHONPATH=src python3 -m pytest -q`: 123 passed.
