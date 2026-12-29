@@ -1,8 +1,20 @@
-# runsense
+# RunSense
 
-Test-failure triage for CI. runsense reads test results from four kinds of tools and converts them into one model. It groups failures that share an error signature into clusters and puts each cluster in a category. It separates new failures from known ones, scores flaky tests across runs, and gates the build. Output is a single-file HTML report, JSON and Markdown (for a PR comment). The same functions are available over MCP.
+**Know why the build is red: RunSense groups CI test failures by cause, flags flaky tests and tells you what to fix first.**
 
-All sample data in this repository is made up (a fictional "Larkspur" shop). runsense makes no network calls, except the optional LLM summary, which is off by default.
+Free and open source (MIT). Runs on your laptop, in CI, or on a free server of your own.
+
+<!-- Add a screenshot here: docs/screenshot.png (the upload page or a report). -->
+
+**Live demo:** coming soon (link placeholder). Until then, build the demo site locally (see [Run locally](#run-locally)) or open the sample report in [`examples/report.html`](examples/report.html).
+
+## What it does
+
+RunSense reads test results from four kinds of tools and converts them into one model. It groups failures that share an error signature into clusters and puts each cluster in a category. It separates new failures from known ones, scores flaky tests across runs, and gates the build. Output is a single-file HTML report, JSON and Markdown (for a PR comment). The same functions are available over MCP, and an upload page turns dropped files into a report.
+
+All sample data in this repository is made up (a fictional "Larkspur" shop). RunSense makes no network calls, except the optional AI summary, which is off unless you add a Claude API key.
+
+## Features
 
 - **Parsers**:
   - JUnit XML: generic, Maven Surefire (including `flakyFailure`/`rerunFailure`), `pytest --junitxml`, and nested `<testsuites>`.
@@ -19,37 +31,71 @@ All sample data in this repository is made up (a fictional "Larkspur" shop). run
   - it passed only after a retry (Playwright `flaky` is honoured);
   - it both passed and failed on the same commit and config;
   - it flipped between pass and fail at least 3 times at a rate at or above `--flip-threshold` (default 0.3).
-  
+
   Each test gets a score from 0 to 1. A quarantine list is written out.
-- **Reports**: self-contained HTML (inline CSS and SVG, no external requests), JSON and Markdown. runsense never posts anything.
+- **Reports**: self-contained HTML (inline CSS and SVG, no external requests), JSON and Markdown. RunSense never posts anything.
 - **CI gate**: `runsense gate` exits 0 (pass), 1 (gate failed) or 2 (usage or parse error).
 - **MCP server**: built on the official MCP Python SDK (`mcp` 2.x, stdio transport). Tools: `analyze_results`, `list_clusters`, `get_flaky_tests`, `gate_check`, `render_markdown`, `explain_failure`.
-- **Upload UI**: `runsense serve` opens a page where you drop result files and get the HTML report back. Standard library only; it ships as a Docker image with a Render Blueprint. See [Upload UI](#upload-ui) and [HOSTING.md](HOSTING.md).
+- **Upload page**: `runsense serve` opens a page where you drop result files and get the HTML report back. The same page runs as a static site on GitHub Pages, pointed at a RunSense server. See [Upload page](#upload-page).
+- **Optional AI summary**: with a Claude API key, each report also gets a short summary written by Claude. See [Bring your own Claude key](#bring-your-own-claude-key).
 
 A sample report built from the fixtures is in [`examples/report.html`](examples/report.html), with [`report.md`](examples/report.md) and [`report.json`](examples/report.json) alongside it.
 
-## Setup (Python 3.11+)
+## Bring your own Claude key
 
-Windows (PowerShell):
+The rules (clusters, categories, owners, next steps, flaky scores, gate) never need AI. The AI summary is extra, and it is paid for by whoever owns the key:
 
-```powershell
-cd runsense
-python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
-# optional LLM summary support
-.venv\Scripts\python -m pip install -e ".[llm]"
-```
+- **Upload page (hosted or `runsense serve`)**: open "Your Claude API key" on the page, paste a key from https://platform.claude.com/settings/keys and choose Save key. Without "Remember on this device" the key is kept in `sessionStorage` (gone when the tab closes); with it, in `localStorage`. Remove key deletes it. The key is sent only with your own analysis requests, in the `X-Anthropic-Key` header, never in a URL.
+- **Server side**: `/api/analyze` builds a Claude client from that header for that one request and drops it. The key is never stored, logged or sent back; AI errors are reported by type only (for example "Claude did not accept this API key"). Without the header the server returns the rule-based report, labelled "Template mode" on the page.
+- **The server's own key**: a hosted server ignores `ANTHROPIC_API_KEY` unless you set `USE_SERVER_KEY=1`, so a public demo never spends its owner's money. Leave it off on anything public.
+- **CLI**: `runsense analyze --llm-summary` reads `ANTHROPIC_API_KEY` from your environment, on your own machine.
+- **Billing**: every summary is billed to the Anthropic account of the key that was used. The model is `claude-opus-5-5` unless `RUNSENSE_LLM_MODEL` says otherwise.
+- **What is sent to Claude**: counts, cluster signatures and categories, test ids and flaky test ids, after masking tokens, key=value secrets, JWTs, API-key-shaped strings and e-mail addresses. Never stack traces or attachments.
+
+## Run locally
+
+Python 3.11 or newer.
 
 Linux / macOS:
 
 ```bash
+git clone https://github.com/SurathDurgaprasad/runsense
 cd runsense
 python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pip install -e ".[llm]"   # optional
+.venv/bin/python -m pip install -e ".[llm]"   # optional: AI summaries
+.venv/bin/runsense serve                     # upload page on http://127.0.0.1:8765
 ```
 
-Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime, used by the MCP server); `pytest` (dev); `anthropic` (optional). The upload UI and the landing page builder use the standard library only. All of them install on Python 3.14. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/SurathDurgaprasad/runsense
+cd runsense
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install -e ".[llm]"   # optional
+.venv\Scripts\runsense serve
+```
+
+Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime, used by the MCP server); `pytest` and `pyyaml` (dev); `anthropic` (optional). The upload page and the demo site builder use the standard library only. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
+
+The demo site (landing page, sample report, upload page):
+
+```bash
+python3 demo/build_demo.py          # writes demo/site/
+python3 -m http.server -d demo/site 8000   # open http://localhost:8000
+```
+
+## Run the tests
+
+```bash
+.venv/bin/python -m pytest -q
+# or, without installing (pytest, mcp and PyYAML present):
+PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider
+```
+
+The suite makes no network calls. See [TESTING.md](TESTING.md).
 
 ## Usage
 
@@ -132,16 +178,35 @@ They are read from JUnit `<property>` elements, Playwright `config.metadata`, py
 # Posting runsense-comment.md to the PR is left to your own step (runsense never posts).
 ```
 
-## Upload UI
+## Upload page
 
 ```bash
 runsense serve                       # http://127.0.0.1:8765 ; --host/--port, or env PORT
-docker build -t runsense . && docker run -p 8765:8765 runsense
+docker build -t runsense . && docker run -p 7860:7860 runsense   # http://127.0.0.1:7860
 ```
 
 Drop result files from one or more runs on the page and the HTML report comes back. Each file is one run, unless several files carry the same run id in their metadata (sharded results of one CI job): those are joined as the CLI joins them. Runs are ordered by the time stored in them; a file without one counts as run in upload order. Uploads are parsed in a temporary folder that is deleted before the answer is sent, and nothing is logged.
 
-Limits: 30 files, `RUNSENSE_MAX_UPLOAD_MB` in total (default 20), `RUNSENSE_RATE_LIMIT` analyses per client per hour (default 20, in memory, so per instance). `GET /healthz` answers `ok`. The page has no login, so run it on localhost or behind your own auth. The upload UI shows the analysis of the uploaded runs only; it has no baseline or history db.
+Endpoints: `GET /` the page (works without JavaScript, in template mode), `POST /api/analyze` multipart files plus an optional `X-Anthropic-Key` header, answering the HTML report with `X-RunSense-Mode: ai|template` (and `X-RunSense-Note` when the AI summary could not be added), `GET /healthz` answers `ok`. CORS allows `https://surathdurgaprasad.github.io`, `http://localhost` and `http://127.0.0.1` on any port, plus origins in `RUNSENSE_CORS_ORIGINS`.
+
+Limits: 30 files, `RUNSENSE_MAX_UPLOAD_MB` in total (default 20), `RUNSENSE_RATE_LIMIT` analyses per client per hour (default 20, in memory, so per instance). The page has no login. It shows the analysis of the uploaded runs only; it has no baseline or history db.
+
+### Front end on a static host
+
+`demo/site/upload.html` is the same page as `runsense serve` shows. Its settings are in `static/config.js`:
+
+```js
+window.RUNSENSE_CONFIG = { apiBase: "https://your-name-runsense.hf.space" };
+```
+
+Empty `apiBase` on a static host means no server: the page says so and points to the sample report and the run-it-yourself steps. Served by `runsense serve`, empty means the same origin. Edit `src/runsense/static/config.js` before building, or `demo/site/static/config.js` after.
+
+## Deploy for free
+
+- **Front end on GitHub Pages**: `.github/workflows/pages.yml` builds `demo/site` with `python demo/build_demo.py` and publishes it on every push to `main` (or by hand). The deploy step is skipped while the repository is private. In the repository settings, set Pages > Source to "GitHub Actions".
+- **Backend on Hugging Face Spaces** (free CPU basic, Docker SDK): create a Docker Space, add a Hugging Face write token as the repository secret `HF_TOKEN` and the Space name (for example `your-name/runsense`) as the repository variable `HF_SPACE`, then run the "Deploy to Hugging Face Space" workflow. It pushes this repository with `hf-space/README.md` as the Space's README. The Space needs no secrets. Then set `apiBase` in `config.js` to `https://<your-name>-<space-name>.hf.space`.
+
+Details and trade-offs: [HOSTING.md](HOSTING.md).
 
 ## MCP server
 
@@ -176,18 +241,20 @@ On Linux/macOS the command is `/path/to/runsense/.venv/bin/python` (or the `runs
 
 ## Environment variables
 
-Copy `.env.example`. runsense reads variables from the process environment only; it does not load `.env` files itself.
+Copy `.env.example`. RunSense reads variables from the process environment only; it does not load `.env` files itself.
 
 | Variable | Used for |
 |---|---|
-| `ANTHROPIC_API_KEY` | Optional. Enables `--llm-summary`. Without it, runsense prints a warning and carries on. |
+| `ANTHROPIC_API_KEY` | Optional, CLI only. Enables `--llm-summary`. Without it, runsense prints a warning and carries on. The upload page ignores it unless `USE_SERVER_KEY=1`. |
+| `USE_SERVER_KEY` | Optional. `1` lets the upload page use `ANTHROPIC_API_KEY` for visitors without a key. Off by default; keep it off on a public server. |
 | `RUNSENSE_LLM_MODEL` | Optional. Model for the summary (default `claude-opus-5-5`). |
 | `RUNSENSE_DB` | Optional. Default history db for `analyze`/`gate`/`flaky`/`baseline` (and `ingest`, which otherwise uses `.runsense/history.db`). |
-| `PORT` | Optional. Port for `runsense serve` (default 8765). Hosting platforms set it. |
-| `RUNSENSE_MAX_UPLOAD_MB` | Optional. Upload UI size limit in MB (default 20). |
-| `RUNSENSE_RATE_LIMIT` | Optional. Upload UI analyses per client per hour (default 20). |
+| `PORT` | Optional. Port for `runsense serve` (default 8765; 7860 in the Docker image). Hosting platforms set it. |
+| `RUNSENSE_MAX_UPLOAD_MB` | Optional. Upload size limit in MB (default 20). |
+| `RUNSENSE_RATE_LIMIT` | Optional. Analyses per client per hour (default 20). |
+| `RUNSENSE_CORS_ORIGINS` | Optional. Extra origins, comma separated, allowed to call `/api/analyze`. |
 
-No secrets are hardcoded. The LLM summary sends only these: counts, cluster signatures and categories, test ids, and flaky test ids, after masking tokens, key=value secrets, JWTs, API-key-shaped strings and e-mail addresses. It never sends stack traces or attachments. It is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
+No secrets are hardcoded. The summary is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
 
 ## Eggplant format (assumed)
 
@@ -217,7 +284,7 @@ RunDate,Status,Duration,Errors,Warnings,Exceptions,LogFile[,RunID]
 
 The message comes from the first `Error` line, or from the first `Exception` line when the script was aborted by an exception. The "stack trace" is the list of problem lines. The test id is `<Suite>/<Script>`. When a directory is loaded, LogFile.txt files under a script folder that has a RunHistory.csv are not loaded again on their own.
 
-## Architecture
+## Project structure
 
 ```
 src/runsense/
@@ -232,12 +299,15 @@ src/runsense/
   analysis.py      pipeline: current snapshot, clusters, new vs known, flaky, trends
   gate.py          gate evaluation + exit codes
   report/          html.py (single file, inline CSS/SVG), markdown.py, JSON in __init__.py
-  llm.py           optional Summarizer (Anthropic SDK, injectable client)
+  llm.py           optional Summarizer (Anthropic SDK, injectable client, per-request key)
   cli.py           argparse CLI (analyze, gate, ingest, flaky, baseline, serve)
   mcp_server.py    MCPServer (stdio) tools
-  web.py           upload UI (standard library http.server)
-demo/              landing page: landing.html + build_demo.py -> demo/site/
-Dockerfile, render.yaml   upload UI image and Render Blueprint (see HOSTING.md)
+  web.py           upload page and /api/analyze (standard library http.server)
+  static/          upload.html, config.js, byok.js (key panel), upload.js
+demo/              landing.html + build_demo.py -> demo/site/ (landing, sample report, upload page)
+hf-space/          README.md with the Hugging Face Space settings
+.github/workflows/ tests.yml, pages.yml, deploy-hf-space.yml
+Dockerfile         upload page image for Hugging Face Spaces or any container host
 scripts/generate_fixtures.py   deterministic multi-run fixture generator
 fixtures/parsers/  hand-written fixtures per format/variant
 fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regression, outage cases
@@ -247,8 +317,10 @@ Data flow: parsers produce `Run`s. The loader merges them by run id. `analyze()`
 
 Clustering detail: the signature is the first meaningful line of the message (or of the stack trace when the message is empty), normalised. The cluster category comes from the cluster's first member. Impact = 3 x tests + runs it appeared in + 5 if new + a category weight (infra, environment and setup score higher because they block many tests).
 
-## Product and pricing (proposed)
+## Contributing
 
-"AI Micro-SaaS for Test Engineers". The landing page (`python demo/build_demo.py`, then open `demo/site/index.html`) shows the proposed plans: Community ₹0 (CLI, upload page, MCP server), Pro ₹799 per engineer per month, Team ₹3,999 per month for up to 10. Payments, accounts and hosted history are not built; see [HOSTING.md](HOSTING.md).
+Bug reports, new parser variants and better triage rules are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Rules grow best from real failures that land in "Unclassified": an anonymised message and the category you expected make a good issue.
 
-See [TESTING.md](TESTING.md) for the test suite and known gaps.
+## Licence
+
+MIT. See [LICENSE](LICENSE).

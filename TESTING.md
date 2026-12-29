@@ -31,20 +31,26 @@ runsense gate --results fixtures/runs --max-new-failures 0 \
 python demo/build_demo.py      # then rebuild the landing page
 ```
 
-## Latest run (2026-12-29, after carrying over the hosted pieces)
+## Latest run (2026-12-29, open-source branch: bring your own key, free hosting)
 
-Platform: Linux, Python 3.13, pytest 9.1.1, mcp 2.3.0 (preinstalled; pytest-asyncio not installed and no longer needed). Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
+Platform: Linux, Python 3.13, pytest 9.1.1, mcp 2.3.0, PyYAML (preinstalled), Node 22 for the
+script syntax check; the `anthropic` package is not installed (the LLM and key tests use fakes).
+Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
 
 ```
-123 passed
+139 passed
 ```
 
-**123 passed, 0 failed, 0 skipped.** New since 2026-12-27: `test_web.py` (11), `test_hosting.py` (3), one each in `test_loader.py` (paths kept as given), `test_llm.py` (redaction); `test_mcp_server.py` also calls `explain_failure`.
+**139 passed, 0 failed, 0 skipped.** New on this branch: 11 in `test_web.py` (bring your own key, CORS, static scripts), 2 in `test_llm.py` (key hidden in repr, env key ignored for the web), and `test_hosting.py` rewritten for Hugging Face Spaces and the workflows (render.yaml removed).
+
+## Run before the open-source branch (2026-12-29, after carrying over the hosted pieces)
+
+**123 passed, 0 failed, 0 skipped.** New since 2026-12-27 at that time: `test_web.py` (11), `test_hosting.py` (3), one each in `test_loader.py` (paths kept as given), `test_llm.py` (redaction); `test_mcp_server.py` also calls `explain_failure`.
 
 | File | Tests | Covers |
 |---|---|---|
-| tests/test_web.py | 11 | Multipart file names made safe; rate-limit key taken from the proxy-added X-Forwarded-For hop; each uploaded file is one run, unreadable files listed on the report; files sharing a run id joined like the CLI; files without a run id keep upload order; nothing readable gives no report; rate limiter window; form text; `serve` reads `PORT`; real localhost round trip (`/healthz`, form with CSP, upload → report, unreadable upload → 422, rate limit → 429); non-multipart POST → 400 |
-| tests/test_hosting.py | 3 | Dockerfile command parses as `runsense serve --host 0.0.0.0`; render.yaml health check and settings exist in `web.py`; the landing page builds from `examples/` with no placeholders left |
+| tests/test_web.py | 22 | Multipart file names made safe; rate-limit key taken from the proxy-added X-Forwarded-For hop; each uploaded file is one run, unreadable files listed on the report; files sharing a run id joined like the CLI; files without a run id keep upload order; nothing readable gives no report; rate limiter window; form text; `serve` reads `PORT`; real localhost round trip (`/healthz`, page with CSP, upload → report, unreadable upload → 422, rate limit → 429); non-multipart POST → 400. Bring your own key (fake Claude client): header key used for that request; no header → template mode even with `ANTHROPIC_API_KEY` set; server key only with `USE_SERVER_KEY=1`; a rejected key keeps the report and gives a note; malformed key → 400; the plain form honours the header; the key never appears in the response, headers, stdout or stderr. CORS for the Pages origin and localhost, not others; extra origins from env; page scripts served, nothing else under `/static/`; key panel text and an empty password field |
+| tests/test_hosting.py | 6 | Dockerfile for Spaces (uid 1000, `${PORT:-7860}`, no secrets, command parses with the CLI); Space README front matter; Pages and Space workflows; no paid-hosting config left; the demo site builds with no placeholders, no pricing, and every local link present; landing and upload scripts pass `node --check` |
 
 ## Earlier run (2026-12-27, laptop build)
 
@@ -87,10 +93,10 @@ TDD note: I wrote each test file before its module and ran it to see it fail fir
 - **Eggplant**: the layout is an assumed, documented one (RunHistory.csv + tab-separated LogFile.txt). Real Eggplant Functional and DAI exports vary. DAI's REST/JSON results and Eggplant XML results are not parsed.
 - **Heuristics**: category, likely owner and next steps are regex rules. They work on English messages from common frameworks; anything else becomes "unclassified". Clustering uses only the first meaningful line, so generic messages such as `assert <n> == <n>` from unrelated tests can share a cluster.
 - **Flakiness**: there is no time decay or windowing; every stored run counts equally. The same-commit rule needs commit metadata, from the files or `--commit`. A test whose id changes (renamed or re-parametrised) starts a new history.
-- **LLM summary**: tested only with a fake client. The real request uses the `anthropic` SDK beta `fallbacks` parameter, which has not been exercised against the live API. It needs `pip install -e ".[llm]"`, which the suite does not need and was not installed.
+- **LLM summary**: tested only with a fake client. The real request uses the `anthropic` SDK beta `fallbacks` parameter, which has not been exercised against the live API. It needs `pip install -e ".[llm]"`, which the suite does not need and was not installed. The same holds for the bring-your-own-key path of the upload page.
 - **Scale**: no load testing. Each analysis reads the whole history db into memory, which suits hundreds of runs, not hundreds of thousands. File opens are slow on this machine (probably antivirus scanning), so loading the full fixture set takes 1 to 6 seconds.
-- **Not done by design**: nothing is posted to a PR, no CI is set up, and the GitHub Actions snippet in the README is text only.
-- **Upload UI**: analyses only the uploaded files (no baseline, no history db); the rate limit is in memory, per instance; no login. `docker build` and the Render Blueprint were not run here (no Docker, no account).
+- **Not done by design**: nothing is posted to a PR, and the GitHub Actions snippet in the README is text only. The repository's own CI (`.github/workflows/tests.yml`) runs pytest.
+- **Upload UI**: analyses only the uploaded files (no baseline, no history db); the rate limit is in memory, per instance; no login. `docker build`, a GitHub Pages deploy and a Hugging Face Space deploy were not run here (no Docker, no accounts). The upload page was not opened in a real browser here (none available): its scripts pass `node --check` and the server side is tested.
 - **Not carried over from the cloud build** (`origin/main` history): outage/incident detection (many tests failing the same environmental way in one run), "subject" extraction (locator, image, env var, host) and per-cause confidence, the standup note, per-cause structured AI triage, and `analyze --fail-on-new` (use `runsense gate`). The landing page was not opened in a browser here (none available); its build is tested.
 - The HTML report was reviewed only in headless Edge at desktop width. Responsive CSS is present for narrow screens, but no mobile screenshot was taken.
 

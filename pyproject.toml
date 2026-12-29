@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Test-failure triage for CI: parse, cluster, detect flaky tests, report and gate."
 readme = "README.md"
 requires-python = ">=3.11"
+license = {text = "MIT"}
 dependencies = ["mcp>=2.0"]
 
 [project.optional-dependencies]

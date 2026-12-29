@@ -1,66 +1,92 @@
-# RunSense hosting and go-live
+# Hosting RunSense for free
 
-Adapted from the cloud build's notes (Dec 26-27, 2026). Nothing here has been created: every
-account is opened by Surath, and every secret is typed by Surath into the hosting dashboard.
+Everything here uses free tiers that need no payment card: GitHub Pages for the static front
+end and a Hugging Face Space (CPU basic) for the analysis server. Nothing in this repository
+creates accounts or deploys by itself; the workflows run only in your own GitHub repository,
+with your own settings.
 
-## What can be hosted today
+## What runs where
 
-The **upload UI** (`runsense serve`): a page where someone drops result files and gets the HTML
-report back. It keeps nothing (uploads are parsed in a temporary folder and deleted), has a
-per-client hourly limit and an upload size cap, and answers `GET /healthz`. It needs no database
-and no secrets.
+| Piece | Where | Needs |
+|---|---|---|
+| Landing page, sample report, upload page (`demo/site`) | GitHub Pages | nothing (static files) |
+| Analysis server (`runsense serve`: `/api/analyze`, `/healthz`) | Hugging Face Space, Docker SDK | nothing: no database, no secrets |
+| CLI, CI gate, MCP server | your machine or your CI | Python 3.11+ |
 
-The CLI, the CI gate and the MCP server run on the user's own machine or CI; they are not hosted.
+The server keeps nothing: uploads are parsed in a temporary folder and deleted before the answer
+is sent. AI summaries use the visitor's own Claude key from the `X-Anthropic-Key` header, for that
+request only. The server's own `ANTHROPIC_API_KEY` is ignored unless `USE_SERVER_KEY=1`; leave
+that off on a public Space, or every visitor's summary is billed to you.
 
-## Option A (recommended for a first demo): Render, free plan
+## Front end: GitHub Pages
 
-`render.yaml` is a Render Blueprint for the `Dockerfile`:
+`.github/workflows/pages.yml` runs `python demo/build_demo.py demo/site` (standard library only)
+and publishes `demo/site` on every push to `main`, or when run by hand.
 
-1. Open a Render account and connect this GitHub repository.
-2. New > Blueprint, pick the repository and the branch to deploy. Render builds the image and
-   starts `runsense serve --host 0.0.0.0` on its `$PORT`, with `/healthz` as the health check.
-3. Optional settings (already in the Blueprint): `RUNSENSE_MAX_UPLOAD_MB` (default 20),
-   `RUNSENSE_RATE_LIMIT` analyses per client per hour (default 20).
+1. Make the repository public (Pages on a private repository needs a paid GitHub plan; the
+   deploy job is skipped while the repository is private, so the workflow stays green).
+2. Settings > Pages > Build and deployment > Source: "GitHub Actions".
+3. Push to `main` or run the "Pages" workflow. The site appears at
+   `https://<user>.github.io/runsense/`. All links in the site are relative, so the
+   `/runsense/` path works.
 
-Trade-offs: free instances sleep when idle, so the first request after a pause is slow. The rate
-limit is in memory, so it resets on restart and is per instance. The page has no login; anyone
-with the address can use it.
+Without a server the upload page says that no analysis server is connected and points to the
+sample report and the run-it-yourself steps. To connect one, set `apiBase` in
+`src/runsense/static/config.js` (it is copied into the site) and push:
 
-## Option B: any container host or a small VM
+```js
+window.RUNSENSE_CONFIG = { apiBase: "https://<owner>-<space-name>.hf.space" };
+```
+
+## Backend: Hugging Face Space
+
+The `Dockerfile` follows the Spaces Docker SDK: it runs as a non-root user with uid 1000,
+listens on `${PORT:-7860}`, installs the `anthropic` SDK for bring-your-own-key summaries, and
+contains no secrets. `hf-space/README.md` holds the Space settings (front matter) and becomes the
+Space's README when deployed.
+
+1. On Hugging Face, create a new Space with the Docker SDK and the free "CPU basic" hardware.
+2. Create a Hugging Face access token with write access.
+3. In the GitHub repository: Settings > Secrets and variables > Actions. Add the secret
+   `HF_TOKEN` (the token) and the variable `HF_SPACE` (for example `your-name/runsense`).
+4. Run the "Deploy to Hugging Face Space" workflow. It pushes the repository, with
+   `hf-space/README.md` as `README.md`, to the Space, which builds and starts the image. If the
+   secret or the variable is missing, the workflow stops with a notice and deploys nothing.
+5. Check `https://<owner>-<space-name>.hf.space/healthz` answers `ok`, then set `apiBase` as
+   above.
+
+CORS: `/api/analyze` answers `https://surathdurgaprasad.github.io` (this repository's Pages
+origin) and `http://localhost` / `http://127.0.0.1` on any port. If your fork's Pages origin
+differs, add it to the Space's variable `RUNSENSE_CORS_ORIGINS` (comma separated).
+
+Trade-offs of the free Space: it sleeps after a period without traffic, so the first request
+after a pause is slow. The rate limit (`RUNSENSE_RATE_LIMIT`, default 20 analyses per client
+per hour) is in memory, so it resets on restart. The page has no login: anyone with the address
+can use it, which is why it stores nothing.
+
+## Any other container host or a small VM
 
 ```bash
 docker build -t runsense .
-docker run -p 8765:8765 -e RUNSENSE_RATE_LIMIT=20 runsense
+docker run -p 7860:7860 -e RUNSENSE_RATE_LIMIT=20 runsense
 ```
 
 Put it behind one reverse proxy with TLS. For the rate limit the handler uses the last
-`X-Forwarded-For` hop (the address that proxy saw), so with two proxies in a row (for example
-Cloudflare in front of Render) every visitor would share the outer proxy's key; check this
-before adding a second proxy.
+`X-Forwarded-For` hop (the address that proxy saw), so with two proxies in a row every visitor
+would share the outer proxy's key; check this before adding a second proxy.
 
-## Landing page
+## Privacy notes
 
-`python demo/build_demo.py` writes `demo/site/` (index.html and the sample report). Upload that
-folder to any static host (for example Cloudflare Pages). Replace the "Proposed plans" wording
-and add terms, privacy and contact pages first.
-
-## Not built yet (for the paid plans on the landing page)
-
-1. Name check: "RunSense" is a working name; check trademarks and the domain before branding.
-2. Accounts, a database for hosted run history (Postgres/Supabase), object storage for uploads,
-   and an ingest API so CI can push results with a per-project token.
-3. Pro integrations: Slack/Teams/email morning summary, GitHub/GitLab PR comment posting.
-4. Payments: Razorpay subscriptions for the ₹799 and ₹3,999 plans, GST invoicing.
-5. AI cost control: a per-plan cap on LLM summaries; cache by signature.
-6. Privacy: test output can contain customer data. Publish a retention policy, keep the
-   rules-only mode as the default, keep prompt redaction on.
-7. Real-world tuning on a few real suites (Surefire, Cypress via JUnit, Robot via xUnit), growing
-   the rules from what lands in "Unclassified".
+Test output can contain customer data or secrets. The page asks people to remove them before
+uploading, nothing is stored, and the AI prompt is redacted (tokens, key=value secrets, JWTs,
+API-key-shaped strings, e-mail addresses) and never includes stack traces or attachments.
 
 ## What was checked here (Dec 29, 2026, Linux, Python 3.13)
 
-- The upload UI's test starts the real server on localhost and exercises `/healthz`, the form,
-  an upload, an unreadable upload and the rate limit.
-- `tests/test_hosting.py` checks the Docker command parses with the CLI and the Blueprint's
-  settings exist in `web.py`.
-- Not run here: `docker build` and a Render deploy (no Docker, no account).
+- The upload page's tests start the real server on localhost and exercise `/healthz`, the page,
+  uploads through `/` and `/api/analyze`, the key header (used, absent, malformed, rejected by
+  Claude), CORS preflight, the static scripts and the rate limit, with a fake Claude client.
+- `tests/test_hosting.py` checks the Dockerfile command parses with the CLI, the Space front
+  matter, the workflows, that no paid-hosting config is left, that the site builds with every
+  local link present, and that the front-end scripts parse with `node --check`.
+- Not run here: `docker build`, a Pages deploy and a Space deploy (no Docker, no accounts).
