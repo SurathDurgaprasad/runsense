@@ -1,0 +1,45 @@
+# Pushes this repository to a Hugging Face Space (Docker SDK) that runs the upload page and API.
+# Set the repository secret HF_TOKEN (a Hugging Face write token) and the repository variable
+# HF_SPACE (for example your-name/runsense), then run this workflow by hand.
+name: Deploy to Hugging Face Space
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check settings
+        id: check
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::notice::HF_TOKEN secret or HF_SPACE variable is not set; nothing was deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+      - name: Push to the Space
+        if: steps.check.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          out="$RUNNER_TEMP/space"
+          mkdir -p "$out"
+          git archive HEAD | tar -x -C "$out"
+          cp hf-space/README.md "$out/README.md"
+          cd "$out"
+          git init -q -b main
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "Deploy ${GITHUB_SHA::7} from GitHub"
+          git push --force "https://${HF_SPACE%%/*}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RunSense: know why the build is red</title>
-<meta name="claude:search" content="Landing page for RunSense, a test-failure triage tool for CI. The hero is a railway-style signal board where the failing tests of the latest sample run sort into causes on four signal tracks: new, environment, flaky and known. Below are how it works, the full sample report, CLI, upload page and MCP setup with Copy buttons, the pull request comment it writes, and proposed rupee pricing.">
+<meta name="claude:search" content="Landing page for RunSense, a test-failure triage tool for CI. The hero is a railway-style signal board where the failing tests of the latest sample run sort into causes on four signal tracks: new, environment, flaky and known. Below are how it works, the full sample report, CLI, upload page and MCP setup with Copy buttons, the pull request comment it writes, and a free and open source section with run-it-yourself steps and bring-your-own Claude key.">
 <meta name="description" content="RunSense reads your CI test results, groups every failure by its real cause, separates flaky tests and known failures from new ones, and tells you what to fix first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,20 +122,32 @@ iframe{display:block;width:100%;height:880px;border:0}
 .code pre{margin:0;padding:16px 18px;font:13.5px/1.55 var(--code);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--well)}
 .code pre.tall{max-height:520px;overflow:auto}
 .cs{font-size:14px;color:var(--mute)}
-/* pricing */
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.plan h3{font-size:24px}
-.price{font:700 50px/1.05 var(--cond);margin:10px 0 4px}
-.price small{font:500 16px var(--sans);color:var(--mute)}
-.plan.pick{border:2px solid var(--ink)}
-.plan ul{padding-left:20px;margin:14px 0 0}
-.plan li{margin:5px 0}
+.code>.note{padding:10px 18px 14px}
+/* free and open source: the signal housing itself holds what you get */
+.free{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.housing{background:var(--housing);color:#E8EEEC;border-radius:16px;padding:26px 26px 24px;box-shadow:inset 0 0 0 2px #2E3B42}
+.housing h3{font-size:26px;display:flex;align-items:center;gap:12px}
+.housing .head{width:26px;height:32px;border-radius:7px 7px 4px 4px;background:#0E161A}
+.housing .head i{width:13px;height:13px;border-radius:50%;background:#5FA0FF}
+.housing ul{list-style:none;padding:0;margin:16px 0 22px}
+.housing li{padding:9px 0;border-top:1px solid #2E3B42}
+.housing li:first-child{border-top:0}
+.housing li b{font-weight:600}
+.housing .note{color:#A8B3B8}
+.btn.lit{background:#E8EEEC;color:#162026;border-color:#E8EEEC}
+.btn.lit:hover{background:#82AEFF;border-color:#82AEFF;color:#162026}
+.btn.dim{color:#E8EEEC;border-color:#5B6A72}
+.btn.dim:hover{border-color:#82AEFF}
+.right{display:grid;gap:20px}
+.byok h3{font-size:22px;margin-bottom:8px}
+.byok p+p{margin-top:10px}
+.byok .cta{margin:16px 0 0}
 footer{margin-top:72px;border-top:2px solid var(--ink);padding:22px 0 44px;color:var(--mute);font-size:15px}
 @media (max-width:960px){
  .hero,.sh{grid-template-columns:minmax(0,1fr)}
  .hero{grid-template-areas:"a" "b" "c";grid-template-rows:auto}
  .hc{margin-top:28px}
- .how,.plans{grid-template-columns:minmax(0,1fr)}
+ .how,.free{grid-template-columns:minmax(0,1fr)}
  .hero h1{max-width:16ch}
  iframe{height:720px}
 }
@@ -159,7 +171,7 @@ footer{margin-top:72px;border-top:2px solid var(--ink);padding:22px 0 44px;color
     RunSense
   </a>
   <nav aria-label="Main">
-    <a href="#how">How it works</a><a href="#report">Sample report</a><a href="#setup">Set up</a><a href="#pricing">Pricing</a>
+    <a href="#how">How it works</a><a href="#report">Sample report</a><a href="#setup">Set up</a><a href="#free">Open source</a>
   </nav>
 </header>
 
@@ -168,7 +180,7 @@ footer{margin-top:72px;border-top:2px solid var(--ink);padding:22px 0 44px;color
     <div class="ha">
       <h1>Know why the build is red before standup.</h1>
       <p class="lede">RunSense reads your nightly test results, groups every failure by its real cause, separates flaky tests and known failures from new ones, and tells you what to fix first.</p>
-      <div class="cta"><a class="btn go" href="#report">Read the sample report</a><a class="btn" href="#setup">Run it on your results</a></div>
+      <div class="cta"><a class="btn go" href="#report">Read the sample report</a><a class="btn" href="upload.html">Try it on your files</a></div>
     </div>
     <div class="hc">
       <div class="key">
@@ -212,7 +224,7 @@ __BOARD_ROWS__
   </section>
 
   <section class="s w" id="setup" aria-labelledby="setup-h">
-    <div class="sh"><h2 id="setup-h">Set up in your pipeline</h2><p>The open-core CLI runs anywhere Python 3.11+ runs. Point it at result files, folders or globs. Nothing leaves your machine unless you turn on the LLM summary.</p></div>
+    <div class="sh"><h2 id="setup-h">Set up in your pipeline</h2><p>The CLI runs anywhere Python 3.11+ runs. Point it at result files, folders or globs. Nothing leaves your machine unless you turn on the LLM summary.</p></div>
     <div class="two">
       <div class="code"><div class="ch"><h3>CLI and CI gate</h3><div class="cr"><span class="cs" id="cs-c1" aria-live="polite"></span><button type="button" class="btn sm" data-copy="c1">Copy</button></div></div><pre id="c1" tabindex="0">pip install ./runsense
 runsense gate --results "results/**/*.xml" results/playwright.json \
@@ -231,24 +243,47 @@ runsense gate --results "results/**/*.xml" results/playwright.json \
       <div class="code"><div class="ch"><h3>Upload page</h3><div class="cr"><span class="cs" id="cs-c4" aria-live="polite"></span><button type="button" class="btn sm" data-copy="c4">Copy</button></div></div><pre id="c4" tabindex="0">runsense serve
 
 # then open http://127.0.0.1:8765, drop result files
-# and get the HTML report back. Nothing is stored.</pre></div>
+# and get the HTML report back. Nothing is stored.</pre><p class="note">Or try the <a href="upload.html">upload page</a> here.</p></div>
     </div>
     <div class="code wide"><div class="ch"><h3>The pull request comment it writes</h3><div class="cr"><span class="cs" id="cs-c3" aria-live="polite"></span><button type="button" class="btn sm" data-copy="c3">Copy the comment</button></div></div><pre id="c3" class="tall" tabindex="0">__PR_COMMENT__</pre></div>
   </section>
 
-  <section class="s w" id="pricing" aria-labelledby="pricing-h">
-    <div class="sh"><h2 id="pricing-h">Pricing</h2><p>Proposed plans for launch. Payments aren't live yet.</p></div>
-    <div class="plans">
-      <div class="panel plan"><h3>Community</h3><p class="price">₹0</p><p class="note">For one engineer on their own machine</p>
-        <ul><li>CLI, upload page and MCP server</li><li>All four result formats</li><li>Rule-based causes, owners and next steps</li><li>CI gate, flaky scores and quarantine list</li><li>HTML, Markdown and JSON reports</li></ul></div>
-      <div class="panel plan pick"><h3>Pro</h3><p class="price">₹799 <small>per month</small></p><p class="note">For an automation engineer who owns a suite</p>
-        <ul><li>Hosted history for 90 days</li><li>AI triage on the top causes each run</li><li>Standup note by email or Slack each morning</li><li>CI gate and pull request comment</li><li>Up to 5 projects</li></ul></div>
-      <div class="panel plan"><h3>Team</h3><p class="price">₹3,999 <small>per month</small></p><p class="note">For a QA team of up to 10</p>
-        <ul><li>Everything in Pro for 10 people</li><li>Shared dashboard with owners per cause</li><li>History for 1 year</li><li>Shared baseline and quarantine list</li><li>Priority email support</li></ul></div>
+  <section class="s w" id="free" aria-labelledby="free-h">
+    <div class="sh"><h2 id="free-h">Free and open source</h2><p>RunSense is MIT licensed and every feature is in the repository. There are no accounts and no plans: run it on your laptop, in CI or on a free server of your own.</p></div>
+    <div class="free">
+      <div class="housing">
+        <h3><span class="head" aria-hidden="true"><i></i></span>What you get</h3>
+        <ul>
+          <li><b>CLI and CI gate</b> with exit codes your pipeline can act on</li>
+          <li><b>Upload page</b> that analyses files and keeps nothing</li>
+          <li><b>MCP server</b> with six tools for coding agents</li>
+          <li><b>Four result formats</b>: JUnit XML, Playwright, pytest-json-report, Eggplant</li>
+          <li><b>Causes, owners and next steps</b> from built-in rules</li>
+          <li><b>Flaky scores</b> and a quarantine list</li>
+          <li><b>Reports</b> in HTML, Markdown and JSON</li>
+        </ul>
+        <div class="cta"><a class="btn lit" href="https://github.com/SurathDurgaprasad/runsense">Star on GitHub</a><a class="btn dim" href="https://github.com/SurathDurgaprasad/runsense/issues">Report an issue</a></div>
+        <p class="note">Contributions are welcome: see CONTRIBUTING.md in the repository.</p>
+      </div>
+      <div class="right">
+        <div class="code" id="run"><div class="ch"><h3>Run it yourself in 2 minutes</h3><div class="cr"><span class="cs" id="cs-c5" aria-live="polite"></span><button type="button" class="btn sm" data-copy="c5">Copy</button></div></div><pre id="c5" tabindex="0">git clone https://github.com/SurathDurgaprasad/runsense
+cd runsense
+python3 -m venv .venv
+.venv/bin/pip install -e ".[llm]"
+.venv/bin/runsense serve
+
+# open http://127.0.0.1:8765 and drop your result files
+# Windows: .venv\Scripts\pip and .venv\Scripts\runsense</pre></div>
+        <div class="panel byok"><h3>Bring your own Claude key</h3>
+          <p>The rules work without AI. Add your own Claude API key on the upload page and each report also gets a short summary written by Claude.</p>
+          <p class="note">Your key stays in your browser and is sent only with your own analysis requests. The server uses it for that request and never stores it. Claude usage is billed to your own Anthropic account.</p>
+          <div class="cta"><a class="btn go" href="upload.html">Try it on your files</a><a class="btn" href="https://platform.claude.com/settings/keys">Get a Claude key</a></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
-<footer><div class="w">RunSense demo. Sample results are synthetic, from a fictional shop (Larkspur). Causes in the sample report come from the built-in rules; no AI was used for this page.</div></footer>
+<footer><div class="w">RunSense is free and open source under the MIT licence. Sample results are synthetic, from a fictional shop (Larkspur). Causes in the sample report come from the built-in rules; no AI was used for this page.</div></footer>
 <script>
 {
   const $ = id => document.getElementById(id);

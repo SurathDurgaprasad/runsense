@@ -1,7 +1,9 @@
 """Optional LLM triage summary behind a small interface.
 
-Off by default. Enabled with ``--llm-summary``; needs ANTHROPIC_API_KEY in the
-environment and the optional ``anthropic`` package (``pip install
+Off by default. The CLI enables it with ``--llm-summary`` and reads
+ANTHROPIC_API_KEY from the environment. The upload UI uses the visitor's own key,
+sent with their request (see ``web.py``), and never the server's unless
+USE_SERVER_KEY=1. Needs the optional ``anthropic`` package (``pip install
 runsense[llm]``). Only the summary, cluster signatures, test ids and short
 messages are sent - never stack traces or attachments - and the prompt is
 redacted first (bearer tokens, key=value secrets, JWTs, API-key-shaped strings,
@@ -68,12 +70,21 @@ def build_prompt(analysis: Analysis, max_clusters: int = 8) -> str:
 
 
 class AnthropicSummarizer:
-    def __init__(self, api_key: str | None = None, model: str | None = None, client: Any = None):
-        self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+    """Calls Claude once per analysis. The key lives only on this object, which the upload UI
+    creates per request and drops afterwards; it is never printed (see ``__repr__``)."""
+
+    def __init__(self, api_key: str | None = None, model: str | None = None, client: Any = None,
+                 use_env_key: bool = True, timeout: float | None = None, max_retries: int | None = None):
+        self.api_key = api_key or (os.environ.get("ANTHROPIC_API_KEY") if use_env_key else None)
         if not self.api_key and client is None:
             raise LLMUnavailable("ANTHROPIC_API_KEY is not set; the LLM summary is disabled")
         self.model = model or os.environ.get("RUNSENSE_LLM_MODEL") or DEFAULT_MODEL
         self._client = client
+        self._client_options = {k: v for k, v in (("timeout", timeout), ("max_retries", max_retries))
+                                if v is not None}
+
+    def __repr__(self) -> str:  # never show the key in logs or tracebacks
+        return f"AnthropicSummarizer(model={self.model!r}, api_key=<hidden>)"
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -81,7 +92,7 @@ class AnthropicSummarizer:
                 import anthropic  # optional dependency
             except ImportError as exc:
                 raise LLMUnavailable("install the optional 'anthropic' package: pip install runsense[llm]") from exc
-            self._client = anthropic.Anthropic(api_key=self.api_key)
+            self._client = anthropic.Anthropic(api_key=self.api_key, **self._client_options)
         return self._client
 
     def summarize(self, analysis: Analysis) -> str | None:

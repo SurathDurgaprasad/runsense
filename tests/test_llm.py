@@ -81,3 +81,15 @@ def test_prompt_is_redacted_before_it_leaves_the_machine():
     assert "<redacted>" in prompt and "<email>" in prompt
     assert redact("eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl here") == "<jwt> here"
     assert redact(None) == ""
+
+
+def test_repr_never_shows_the_key():
+    client, _ = _client()
+    s = AnthropicSummarizer(api_key="fake-secret-for-repr-test-123", client=client)
+    assert "fake-secret" not in repr(s) and "<hidden>" in repr(s)
+
+
+def test_web_summarizer_ignores_the_env_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-placeholder")
+    with pytest.raises(LLMUnavailable):
+        AnthropicSummarizer(use_env_key=False)

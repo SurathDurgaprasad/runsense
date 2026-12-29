@@ -8,10 +8,11 @@ version = "0.1.0"
 description = "Test-failure triage for CI: parse, cluster, detect flaky tests, report and gate."
 readme = "README.md"
 requires-python = ">=3.11"
+license = {text = "MIT"}
 dependencies = ["mcp>=2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pyyaml"]
 llm = ["anthropic"]
 
 [project.scripts]
@@ -22,7 +23,7 @@ runsense-mcp = "runsense.mcp_server:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-runsense = ["report/*.css", "report/*.js"]
+runsense = ["report/*.css", "report/*.js", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

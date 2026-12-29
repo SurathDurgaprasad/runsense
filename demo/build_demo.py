@@ -3,8 +3,12 @@
     python demo/build_demo.py                 (Windows: .venv\\Scripts\\python demo\\build_demo.py)
 
 Reads examples/report.json and examples/report.md (regenerate them first if the analysis
-changed, see TESTING.md) and writes demo/site/index.html with report.html beside it. The
-site folder is static: upload it to any static host. Standard library only.
+changed, see TESTING.md) and writes demo/site/: index.html, the sample report.html, and
+upload.html with its scripts in static/ (the same page `runsense serve` shows). The site
+folder is static: the GitHub Pages workflow publishes it. Set apiBase in
+demo/site/static/config.js (or in src/runsense/static/config.js before building) to point
+the upload page at your own RunSense server, for example a Hugging Face Space.
+Standard library only.
 """
 from __future__ import annotations
 
@@ -19,6 +23,8 @@ EXAMPLES = HERE.parent / "examples"
 sys.path.insert(0, str(HERE.parent / "src"))
 from runsense.report.html import SIGNALS, signal_of  # noqa: E402
 from runsense.report.markdown import CATEGORY_LABELS as LABELS  # noqa: E402
+
+STATIC = HERE.parent / "src" / "runsense" / "static"
 
 
 def e(value) -> str:
@@ -117,6 +123,15 @@ def build(dst: Path = HERE / "site") -> Path:
     dst.mkdir(parents=True, exist_ok=True)
     (dst / "index.html").write_text(page, encoding="utf-8", newline="\n")
     shutil.copyfile(EXAMPLES / "report.html", dst / "report.html")
+    upload = (STATIC / "upload.html").read_text(encoding="utf-8")
+    upload = (upload.replace('data-mode="server"', 'data-mode="static"', 1)
+                    .replace('<a class="mark" href="https://github.com/SurathDurgaprasad/runsense">',
+                             '<a class="mark" href="index.html">', 1)
+                    .replace("{msg}", "").replace("{mb}", "20"))
+    (dst / "upload.html").write_text(upload, encoding="utf-8", newline="\n")
+    (dst / "static").mkdir(exist_ok=True)
+    for name in ("config.js", "byok.js", "upload.js"):
+        shutil.copyfile(STATIC / name, dst / "static" / name)
     return dst / "index.html"
 
 
