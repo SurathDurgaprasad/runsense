@@ -7,7 +7,7 @@ changed, see TESTING.md) and writes demo/site/: index.html, the sample report.ht
 upload.html with its scripts in static/ (the same page `runsense serve` shows). The site
 folder is static: the GitHub Pages workflow publishes it. Set apiBase in
 demo/site/static/config.js (or in src/runsense/static/config.js before building) to point
-the upload page at your own RunSense server, for example a Hugging Face Space.
+the upload page at your own RunSense server, for example a free Render web service.
 Standard library only.
 """
 from __future__ import annotations

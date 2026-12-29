@@ -196,7 +196,7 @@ Limits: 30 files, `RUNSENSE_MAX_UPLOAD_MB` in total (default 20), `RUNSENSE_RATE
 `demo/site/upload.html` is the same page as `runsense serve` shows. Its settings are in `static/config.js`:
 
 ```js
-window.RUNSENSE_CONFIG = { apiBase: "https://your-name-runsense.hf.space" };
+window.RUNSENSE_CONFIG = { apiBase: "https://runsense.onrender.com" };
 ```
 
 Empty `apiBase` on a static host means no server: the page says so and points to the sample report and the run-it-yourself steps. Served by `runsense serve`, empty means the same origin. Edit `src/runsense/static/config.js` before building, or `demo/site/static/config.js` after.
@@ -204,9 +204,36 @@ Empty `apiBase` on a static host means no server: the page says so and points to
 ## Deploy for free
 
 - **Front end on GitHub Pages**: `.github/workflows/pages.yml` builds `demo/site` with `python demo/build_demo.py` and publishes it on every push to `main` (or by hand). The deploy step is skipped while the repository is private. In the repository settings, set Pages > Source to "GitHub Actions".
-- **Backend on Hugging Face Spaces** (free CPU basic, Docker SDK): create a Docker Space, add a Hugging Face write token as the repository secret `HF_TOKEN` and the Space name (for example `your-name/runsense`) as the repository variable `HF_SPACE`, then run the "Deploy to Hugging Face Space" workflow. It pushes this repository with `hf-space/README.md` as the Space's README. The Space needs no secrets. Then set `apiBase` in `config.js` to `https://<your-name>-<space-name>.hf.space`.
+- **Backend on Render** (free web service, Docker, no card): see [Deploy the backend free on Render](#deploy-the-backend-free-on-render) below.
 
 Details and trade-offs: [HOSTING.md](HOSTING.md).
+
+## Deploy the backend free on Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SurathDurgaprasad/runsense)
+
+`render.yaml` (a Render Blueprint) describes one free web service built from the `Dockerfile`, with the health check on `/healthz` and `USE_SERVER_KEY` set to `"0"`. It holds no secrets; visitors bring their own Claude key.
+
+1. Sign up at [render.com](https://render.com) with your GitHub account. No payment card is needed.
+2. Press the button above, or in the Render dashboard choose **New > Blueprint**.
+3. Pick this repository (`SurathDurgaprasad/runsense`) and press **Apply**. Render builds the image and starts the service. Every push to `main` redeploys it.
+4. Check that `https://runsense.onrender.com/healthz` answers `ok` (Render shows the real address on the service page; it gets a suffix if the name is taken).
+
+What the free plan means, in plain words:
+
+- **750 free hours a month** per workspace, shared by all your free services. A sleeping service uses none.
+- **It sleeps after 15 minutes without traffic.** The next visitor waits about a minute while it wakes.
+- **No disk that lasts.** Files are lost on every restart, redeploy or sleep. RunSense stores nothing, and its rate limit (in memory) starts again after each wake.
+- **512 MB of memory and 0.1 CPU.** Enough for the upload page; large uploads take a few seconds longer.
+- **When the hours run out, Render suspends free services** until the next month, if no payment method is on the account. **Don't add a payment method if you want it to stay free.**
+
+Point the GitHub Pages front end at it: set `apiBase` in `src/runsense/static/config.js` to the service address and push to `main` (or re-run the "Pages" workflow by hand):
+
+```js
+window.RUNSENSE_CONFIG = { apiBase: "https://runsense.onrender.com" };
+```
+
+CORS already allows `https://surathdurgaprasad.github.io`; for a fork on another Pages address, add it to `RUNSENSE_CORS_ORIGINS` in the service's environment on Render.
 
 ## MCP server
 
@@ -249,7 +276,7 @@ Copy `.env.example`. RunSense reads variables from the process environment only;
 | `USE_SERVER_KEY` | Optional. `1` lets the upload page use `ANTHROPIC_API_KEY` for visitors without a key. Off by default; keep it off on a public server. |
 | `RUNSENSE_LLM_MODEL` | Optional. Model for the summary (default `claude-opus-5-5`). |
 | `RUNSENSE_DB` | Optional. Default history db for `analyze`/`gate`/`flaky`/`baseline` (and `ingest`, which otherwise uses `.runsense/history.db`). |
-| `PORT` | Optional. Port for `runsense serve` (default 8765; 7860 in the Docker image). Hosting platforms set it. |
+| `PORT` | Optional. Port for `runsense serve` (default 8765; 7860 in the Docker image). Hosting platforms set it (Render sets 10000). |
 | `RUNSENSE_MAX_UPLOAD_MB` | Optional. Upload size limit in MB (default 20). |
 | `RUNSENSE_RATE_LIMIT` | Optional. Analyses per client per hour (default 20). |
 | `RUNSENSE_CORS_ORIGINS` | Optional. Extra origins, comma separated, allowed to call `/api/analyze`. |
@@ -305,9 +332,9 @@ src/runsense/
   web.py           upload page and /api/analyze (standard library http.server)
   static/          upload.html, config.js, byok.js (key panel), upload.js
 demo/              landing.html + build_demo.py -> demo/site/ (landing, sample report, upload page)
-hf-space/          README.md with the Hugging Face Space settings
-.github/workflows/ tests.yml, pages.yml, deploy-hf-space.yml
-Dockerfile         upload page image for Hugging Face Spaces or any container host
+render.yaml        Render Blueprint: the free web service for the upload page and API
+.github/workflows/ tests.yml, pages.yml
+Dockerfile         upload page image for Render or any container host
 scripts/generate_fixtures.py   deterministic multi-run fixture generator
 fixtures/parsers/  hand-written fixtures per format/variant
 fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regression, outage cases

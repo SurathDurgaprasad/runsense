@@ -31,7 +31,18 @@ runsense gate --results fixtures/runs --max-new-failures 0 \
 python demo/build_demo.py      # then rebuild the landing page
 ```
 
-## Latest run (2026-12-29, open-source branch: bring your own key, free hosting)
+## Latest run (2026-12-29, render-free branch: backend on Render's free plan)
+
+Platform: Linux, Python 3.13, Node 22 for the script syntax check. Command:
+`.venv/bin/python -m pytest -q -p no:cacheprovider`.
+
+```
+139 passed
+```
+
+**139 passed, 0 failed, 0 skipped.** `test_hosting.py` now checks `render.yaml` (one free Docker web service, keys from Render's Blueprint spec, health check on the real `/healthz` route, `USE_SERVER_KEY="0"`, no secrets) and that the Dockerfile command parses with `PORT` set to 10000 and with the 7860 fallback; the old front-matter test is gone with the files it checked, and a guard checks they stay removed. `node --check` passes for `byok.js`, `config.js` and `upload.js`.
+
+## Run on the open-source branch (2026-12-29: bring your own key, free hosting)
 
 Platform: Linux, Python 3.13, pytest 9.1.1, mcp 2.3.0, PyYAML (preinstalled), Node 22 for the
 script syntax check; the `anthropic` package is not installed (the LLM and key tests use fakes).
@@ -41,7 +52,7 @@ Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
 139 passed
 ```
 
-**139 passed, 0 failed, 0 skipped.** New on this branch: 11 in `test_web.py` (bring your own key, CORS, static scripts), 2 in `test_llm.py` (key hidden in repr, env key ignored for the web), and `test_hosting.py` rewritten for Hugging Face Spaces and the workflows (render.yaml removed).
+**139 passed, 0 failed, 0 skipped.** New on this branch: 11 in `test_web.py` (bring your own key, CORS, static scripts), 2 in `test_llm.py` (key hidden in repr, env key ignored for the web), and `test_hosting.py` rewritten for the free hosting files and the workflows.
 
 ## Run before the open-source branch (2026-12-29, after carrying over the hosted pieces)
 
@@ -50,7 +61,7 @@ Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`.
 | File | Tests | Covers |
 |---|---|---|
 | tests/test_web.py | 22 | Multipart file names made safe; rate-limit key taken from the proxy-added X-Forwarded-For hop; each uploaded file is one run, unreadable files listed on the report; files sharing a run id joined like the CLI; files without a run id keep upload order; nothing readable gives no report; rate limiter window; form text; `serve` reads `PORT`; real localhost round trip (`/healthz`, page with CSP, upload → report, unreadable upload → 422, rate limit → 429); non-multipart POST → 400. Bring your own key (fake Claude client): header key used for that request; no header → template mode even with `ANTHROPIC_API_KEY` set; server key only with `USE_SERVER_KEY=1`; a rejected key keeps the report and gives a note; malformed key → 400; the plain form honours the header; the key never appears in the response, headers, stdout or stderr. CORS for the Pages origin and localhost, not others; extra origins from env; page scripts served, nothing else under `/static/`; key panel text and an empty password field |
-| tests/test_hosting.py | 6 | Dockerfile for Spaces (uid 1000, `${PORT:-7860}`, no secrets, command parses with the CLI); Space README front matter; Pages and Space workflows; no paid-hosting config left; the demo site builds with no placeholders, no pricing, and every local link present; landing and upload scripts pass `node --check` |
+| tests/test_hosting.py | 6 | Dockerfile (uid 1000, `${PORT:-7860}`, no secrets, command parses with the CLI for PORT 10000 and 7860); `render.yaml` Blueprint (free Docker web service, `/healthz`, `USE_SERVER_KEY="0"`, no secrets); Pages and test workflows only; old hosting files gone; the demo site builds with no placeholders, no pricing, and every local link present; landing and upload scripts pass `node --check` |
 
 ## Earlier run (2026-12-27, laptop build)
 
@@ -96,7 +107,7 @@ TDD note: I wrote each test file before its module and ran it to see it fail fir
 - **LLM summary**: tested only with a fake client. The real request uses the `anthropic` SDK beta `fallbacks` parameter, which has not been exercised against the live API. It needs `pip install -e ".[llm]"`, which the suite does not need and was not installed. The same holds for the bring-your-own-key path of the upload page.
 - **Scale**: no load testing. Each analysis reads the whole history db into memory, which suits hundreds of runs, not hundreds of thousands. File opens are slow on this machine (probably antivirus scanning), so loading the full fixture set takes 1 to 6 seconds.
 - **Not done by design**: nothing is posted to a PR, and the GitHub Actions snippet in the README is text only. The repository's own CI (`.github/workflows/tests.yml`) runs pytest.
-- **Upload UI**: analyses only the uploaded files (no baseline, no history db); the rate limit is in memory, per instance; no login. `docker build`, a GitHub Pages deploy and a Hugging Face Space deploy were not run here (no Docker, no accounts). The upload page was not opened in a real browser here (none available): its scripts pass `node --check` and the server side is tested.
+- **Upload UI**: analyses only the uploaded files (no baseline, no history db); the rate limit is in memory, per instance; no login. `docker build`, a GitHub Pages deploy and a Render deploy were not run here (no Docker, no accounts). The upload page was not opened in a real browser here (none available): its scripts pass `node --check` and the server side is tested.
 - **Not carried over from the cloud build** (`origin/main` history): outage/incident detection (many tests failing the same environmental way in one run), "subject" extraction (locator, image, env var, host) and per-cause confidence, the standup note, per-cause structured AI triage, and `analyze --fail-on-new` (use `runsense gate`). The landing page was not opened in a browser here (none available); its build is tested.
 - The HTML report was reviewed only in headless Edge at desktop width. Responsive CSS is present for narrow screens, but no mobile screenshot was taken.
 

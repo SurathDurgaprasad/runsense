@@ -11,46 +11,59 @@ from runsense.cli import build_parser
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_dockerfile_runs_the_upload_ui_for_spaces():
+def test_dockerfile_runs_the_upload_ui_on_port_env():
     text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY src/ src/" in text and "--uid 1000" in text and "USER user" in text
     assert "EXPOSE 7860" in text and '".[llm]"' in text
     assert not re.search(r"(?im)^(ENV|ARG).*(KEY|TOKEN|SECRET)", text)
     cmd = re.search(r'^CMD \["sh", "-c", "exec (.*)"\]$', text, re.M).group(1)
-    assert '${PORT:-7860}' in cmd
-    argv = cmd.replace('\\"${PORT:-7860}\\"', "7860").split()
-    assert argv[0] == "runsense"
-    args = build_parser().parse_args(argv[1:])
-    assert args.command == "serve" and args.host == "0.0.0.0" and args.port == 7860
+    assert '${PORT:-7860}' in cmd  # Render sets PORT (usually 10000); 7860 elsewhere
+    for port in ("10000", "7860"):
+        argv = cmd.replace('\\"${PORT:-7860}\\"', port).split()
+        assert argv[0] == "runsense"
+        args = build_parser().parse_args(argv[1:])
+        assert args.command == "serve" and args.host == "0.0.0.0" and args.port == int(port)
 
 
-def test_space_readme_front_matter():
-    text = (ROOT / "hf-space" / "README.md").read_text(encoding="utf-8")
-    front = yaml.safe_load(text.split("---")[1])
-    for key in ("title", "emoji", "colorFrom", "colorTo", "short_description"):
-        assert front[key], key
-    assert front["sdk"] == "docker" and front["app_port"] == 7860
-    assert front["pinned"] is False and front["license"] == "mit"
-    assert len(front["short_description"]) <= 60
+def test_render_blueprint():
+    text = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    blueprint = yaml.safe_load(text)
+    assert list(blueprint) == ["services"] and len(blueprint["services"]) == 1
+    svc = blueprint["services"][0]
+    allowed = {"type", "name", "runtime", "plan", "dockerfilePath", "healthCheckPath",
+               "autoDeployTrigger", "envVars"}
+    assert set(svc) <= allowed, set(svc) - allowed
+    assert svc["type"] == "web" and svc["runtime"] == "docker" and svc["plan"] == "free"
+    assert svc["autoDeployTrigger"] == "commit"
+    assert (ROOT / svc["dockerfilePath"]).is_file()
+    # the health check is the server's real route
+    assert svc["healthCheckPath"] == "/healthz"
+    web = (ROOT / "src" / "runsense" / "web.py").read_text(encoding="utf-8")
+    assert 'path.startswith("/healthz")' in web
+    env = {v["key"]: v for v in svc["envVars"]}
+    assert env["USE_SERVER_KEY"]["value"] == "0"
+    for item in env.values():
+        assert set(item) == {"key", "value"} and isinstance(item["value"], str)
+    assert "ANTHROPIC_API_KEY" not in env
+    assert not re.search(r"(?i)(api_key|token|secret|sk-ant)", "\n".join(
+        line for line in text.splitlines() if not line.lstrip().startswith("#")))
 
 
 def test_workflows():
     wf = ROOT / ".github" / "workflows"
+    assert sorted(p.name for p in wf.glob("*.yml")) == ["pages.yml", "tests.yml"]
     pages = yaml.safe_load((wf / "pages.yml").read_text(encoding="utf-8"))
     assert pages["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
     assert "!github.event.repository.private" in pages["jobs"]["deploy"]["if"]
     text = (wf / "pages.yml").read_text(encoding="utf-8")
     for action in ("actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"):
         assert action in text
-    hf = (wf / "deploy-hf-space.yml").read_text(encoding="utf-8")
-    trigger = yaml.safe_load(hf)[True]  # YAML 1.1 reads the key "on" as True
-    assert list(trigger) == ["workflow_dispatch"]
-    assert "secrets.HF_TOKEN" in hf and "vars.HF_SPACE" in hf and "hf-space/README.md" in hf
 
 
-def test_no_paid_hosting_config_left():
-    for name in ("render.yaml", "wrangler.toml", "fly.toml", "app.yaml"):
+def test_no_other_hosting_config_left():
+    for name in ("hf-space", "wrangler.toml", "fly.toml", "app.yaml"):
         assert not (ROOT / name).exists(), name
+    assert not (ROOT / ".github" / "workflows" / "deploy-hf-space.yml").exists()
 
 
 def test_landing_page_builds_from_the_sample_report(tmp_path):
