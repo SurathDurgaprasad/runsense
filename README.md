@@ -23,11 +23,14 @@ All sample data in this repository is made up (a fictional "Larkspur" shop). run
   Each test gets a score from 0 to 1. A quarantine list is written out.
 - **Reports**: self-contained HTML (inline CSS and SVG, no external requests), JSON and Markdown. runsense never posts anything.
 - **CI gate**: `runsense gate` exits 0 (pass), 1 (gate failed) or 2 (usage or parse error).
-- **MCP server**: built on the official MCP Python SDK (`mcp` 2.x, stdio transport). Tools: `analyze_results`, `list_clusters`, `get_flaky_tests`, `gate_check`, `render_markdown`.
+- **MCP server**: built on the official MCP Python SDK (`mcp` 2.x, stdio transport). Tools: `analyze_results`, `list_clusters`, `get_flaky_tests`, `gate_check`, `render_markdown`, `explain_failure`.
+- **Upload UI**: `runsense serve` opens a page where you drop result files and get the HTML report back. Standard library only; it ships as a Docker image with a Render Blueprint. See [Upload UI](#upload-ui) and [HOSTING.md](HOSTING.md).
 
 A sample report built from the fixtures is in [`examples/report.html`](examples/report.html), with [`report.md`](examples/report.md) and [`report.json`](examples/report.json) alongside it.
 
-## Setup (Windows, Python 3.14)
+## Setup (Python 3.11+)
+
+Windows (PowerShell):
 
 ```powershell
 cd runsense
@@ -37,11 +40,20 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[llm]"
 ```
 
-Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime); `pytest` and `pytest-asyncio` (dev); `anthropic` (optional). All of them install on Python 3.14. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
+Linux / macOS:
+
+```bash
+cd runsense
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pip install -e ".[llm]"   # optional
+```
+
+Everything installs into `.venv` inside the project folder. Dependencies: `mcp` (runtime, used by the MCP server); `pytest` (dev); `anthropic` (optional). The upload UI and the landing page builder use the standard library only. All of them install on Python 3.14. The XML parser is the standard library's `xml.etree` (expat). It rejects external entities, and current expat versions limit entity expansion.
 
 ## Usage
 
-```powershell
+```bash
 # Analyse results: files, directories (recursive) and globs can be mixed.
 # Directories and globs pick up .xml/.json/.csv and LogFile.txt only.
 runsense analyze --results "fixtures/runs" --html out/report.html --json out/report.json --md out/report.md
@@ -120,6 +132,17 @@ They are read from JUnit `<property>` elements, Playwright `config.metadata`, py
 # Posting runsense-comment.md to the PR is left to your own step (runsense never posts).
 ```
 
+## Upload UI
+
+```bash
+runsense serve                       # http://127.0.0.1:8765 ; --host/--port, or env PORT
+docker build -t runsense . && docker run -p 8765:8765 runsense
+```
+
+Drop result files from one or more runs on the page and the HTML report comes back. Each file is one run, unless several files carry the same run id in their metadata (sharded results of one CI job): those are joined as the CLI joins them. Runs are ordered by the time stored in them; a file without one counts as run in upload order. Uploads are parsed in a temporary folder that is deleted before the answer is sent, and nothing is logged.
+
+Limits: 30 files, `RUNSENSE_MAX_UPLOAD_MB` in total (default 20), `RUNSENSE_RATE_LIMIT` analyses per client per hour (default 20, in memory, so per instance). `GET /healthz` answers `ok`. The page has no login, so run it on localhost or behind your own auth. The upload UI shows the analysis of the uploaded runs only; it has no baseline or history db.
+
 ## MCP server
 
 Start it with `runsense-mcp` or `python -m runsense.mcp_server`. It uses the stdio transport and reads local paths only.
@@ -131,6 +154,7 @@ Start it with `runsense-mcp` or `python -m runsense.mcp_server`. It uses the std
 | `get_flaky_tests` | `paths?`, `db?`, `min_score?`, `flip_threshold?` | flakiness details and the quarantine list |
 | `gate_check` | `paths`, `max_new_failures?`, `ignore_flaky?`, `baseline?`, `db?` | gate result (`passed`, `exit_code`, `blocking`, `ignored`) |
 | `render_markdown` | `paths`, `baseline?`, `db?`, `max_new_failures?`, `ignore_flaky?` | Markdown report text |
+| `explain_failure` | `message`, `stack_trace?` | signature, category, likely owner and next steps for one failure |
 
 Bad input, such as no matching files, an unreadable file or a bad baseline, comes back as a tool error with a readable message.
 
@@ -148,6 +172,8 @@ Sample MCP client config, for example for Claude Desktop or Claude Code. Adjust 
 }
 ```
 
+On Linux/macOS the command is `/path/to/runsense/.venv/bin/python` (or the `runsense-mcp` entry point).
+
 ## Environment variables
 
 Copy `.env.example`. runsense reads variables from the process environment only; it does not load `.env` files itself.
@@ -157,8 +183,11 @@ Copy `.env.example`. runsense reads variables from the process environment only;
 | `ANTHROPIC_API_KEY` | Optional. Enables `--llm-summary`. Without it, runsense prints a warning and carries on. |
 | `RUNSENSE_LLM_MODEL` | Optional. Model for the summary (default `claude-opus-5-5`). |
 | `RUNSENSE_DB` | Optional. Default history db for `analyze`/`gate`/`flaky`/`baseline` (and `ingest`, which otherwise uses `.runsense/history.db`). |
+| `PORT` | Optional. Port for `runsense serve` (default 8765). Hosting platforms set it. |
+| `RUNSENSE_MAX_UPLOAD_MB` | Optional. Upload UI size limit in MB (default 20). |
+| `RUNSENSE_RATE_LIMIT` | Optional. Upload UI analyses per client per hour (default 20). |
 
-No secrets are hardcoded. The LLM summary sends only these: counts, cluster signatures and categories, test ids, and flaky test ids. It never sends stack traces or attachments. It is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
+No secrets are hardcoded. The LLM summary sends only these: counts, cluster signatures and categories, test ids, and flaky test ids, after masking tokens, key=value secrets, JWTs, API-key-shaped strings and e-mail addresses. It never sends stack traces or attachments. It is behind a `Summarizer` interface (`runsense/llm.py`), and the tests use a fake client, so they make no network calls.
 
 ## Eggplant format (assumed)
 
@@ -204,8 +233,11 @@ src/runsense/
   gate.py          gate evaluation + exit codes
   report/          html.py (single file, inline CSS/SVG), markdown.py, JSON in __init__.py
   llm.py           optional Summarizer (Anthropic SDK, injectable client)
-  cli.py           argparse CLI (analyze, gate, ingest, flaky, baseline)
+  cli.py           argparse CLI (analyze, gate, ingest, flaky, baseline, serve)
   mcp_server.py    MCPServer (stdio) tools
+  web.py           upload UI (standard library http.server)
+demo/              landing page: landing.html + build_demo.py -> demo/site/
+Dockerfile, render.yaml   upload UI image and Render Blueprint (see HOSTING.md)
 scripts/generate_fixtures.py   deterministic multi-run fixture generator
 fixtures/parsers/  hand-written fixtures per format/variant
 fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regression, outage cases
@@ -214,5 +246,9 @@ fixtures/runs/     6 CI runs (ci-1041..ci-1046) x 4 formats, with flaky, regress
 Data flow: parsers produce `Run`s. The loader merges them by run id. `analyze()` combines them with the history db and the baseline, which gives an `Analysis`. The gate, the renderers, the CLI and the MCP tools all consume that `Analysis`.
 
 Clustering detail: the signature is the first meaningful line of the message (or of the stack trace when the message is empty), normalised. The cluster category comes from the cluster's first member. Impact = 3 x tests + runs it appeared in + 5 if new + a category weight (infra, environment and setup score higher because they block many tests).
+
+## Product and pricing (proposed)
+
+"AI Micro-SaaS for Test Engineers". The landing page (`python demo/build_demo.py`, then open `demo/site/index.html`) shows the proposed plans: Community ₹0 (CLI, upload page, MCP server), Pro ₹799 per engineer per month, Team ₹3,999 per month for up to 10. Payments, accounts and hosted history are not built; see [HOSTING.md](HOSTING.md).
 
 See [TESTING.md](TESTING.md) for the test suite and known gaps.
