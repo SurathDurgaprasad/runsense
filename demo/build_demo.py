@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent / "examples"
 sys.path.insert(0, str(HERE.parent / "src"))
+from runsense.report.html import SIGNALS, signal_of  # noqa: E402
 from runsense.report.markdown import CATEGORY_LABELS as LABELS  # noqa: E402
 
 
@@ -24,22 +25,11 @@ def e(value) -> str:
     return html.escape(str(value), quote=True)
 
 
-# Signal tracks for the hero board. A lamp shape goes with each word, so colour is never the only cue.
-TRACKS = [
-    ("reg", "New", "Blocks the gate. Fix today."),
-    ("env", "Environment", "Fix the pipeline, not the tests."),
-    ("flk", "Flaky", "Harden or quarantine."),
-    ("old", "Known", "Failed before. Give it an owner."),
-]
-ENV_CATEGORIES = {"network", "environment_config", "infra_oom"}
+TRACKS = SIGNALS  # (key, word, what to do), the same signals as the HTML report
 
 
 def track_of(c: dict) -> str:
-    if c["flaky_members"] and set(c["flaky_members"]) >= set(c["test_ids"]):
-        return "flk"
-    if c["category"] in ENV_CATEGORIES:
-        return "env"
-    return "reg" if c["is_new"] else "old"
+    return signal_of(c["category"], c["is_new"], c["flaky_members"], c["test_ids"])
 
 
 def subject(c: dict, limit: int = 70) -> str:
