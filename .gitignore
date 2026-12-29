@@ -27,3 +27,6 @@ output/
 test-results/
 playwright-report/
 .wrangler/
+
+# Built landing page (python demo/build_demo.py)
+demo/site/
